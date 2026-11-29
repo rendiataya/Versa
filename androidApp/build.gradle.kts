@@ -266,10 +266,15 @@ android {
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
-    val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
-    val storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-    val keyAliasName = System.getenv("KEY_ALIAS") ?: ""
-    val keyPasswordVal = System.getenv("KEY_PASSWORD") ?: ""
+    // Versa: signing values come from env vars, or from keystore.properties (git-ignored).
+    val keystoreProps: Map<String, String> =
+        rootProject.file("keystore.properties").takeIf { it.exists() }?.readLines().orEmpty()
+            .mapNotNull { line -> line.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() } }
+            .toMap()
+    val keystorePath = System.getenv("KEYSTORE_PATH") ?: keystoreProps["storeFile"].orEmpty()
+    val storePassword = System.getenv("KEYSTORE_PASSWORD") ?: keystoreProps["storePassword"].orEmpty()
+    val keyAliasName = System.getenv("KEY_ALIAS") ?: keystoreProps["keyAlias"].orEmpty()
+    val keyPasswordVal = System.getenv("KEY_PASSWORD") ?: keystoreProps["keyPassword"].orEmpty()
 
     val hasReleaseSigning =
         keystorePath.isNotBlank() &&
