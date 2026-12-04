@@ -2511,6 +2511,8 @@ fun getEntryProvider(
                             navigator.navigate(Screen.PlaylistImport)
                         },
                         onIntegrations = { navigator.navigate(Screen.Integrations) },
+                        onEqualizer = { navigator.navigate(Screen.SettingsPage(SettingsPageId.EQUALIZER)) },
+                        onLyricsSources = { navigator.navigate(Screen.SettingsPage(SettingsPageId.LYRICS_SOURCES)) },
                         onSettings = { navigator.navigate(Screen.Settings) },
                         onAbout = { navigator.navigate(Screen.About) },
                     ),

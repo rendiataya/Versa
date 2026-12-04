@@ -61,6 +61,8 @@ class VersaYouActions(
     val onSettings: () -> Unit,
     val onAbout: () -> Unit,
     val onIntegrations: () -> Unit = {},
+    val onEqualizer: () -> Unit = {},
+    val onLyricsSources: () -> Unit = {},
 )
 
 @Composable
@@ -172,6 +174,10 @@ fun VersaYouScreen(
                 Row1(IconTile.Symbol(MetrolistIcons.Outlined.SsidChart, listOf(0xFF7B2FF7, 0xFF00C2FF)), com.metrolist.shared.ui.vt("Statistics", "Statistik"), com.metrolist.shared.ui.vt("Top songs & artists", "Top lagu & artis"), actions.onStatistics)
                 Divider()
                 Row1(IconTile.Symbol(MetrolistIcons.Outlined.Link, listOf(0xFF11998E, 0xFF38EF7D)), com.metrolist.shared.ui.vt("Integrations", "Integrasi"), "Discord, Last.fm, ListenBrainz", actions.onIntegrations)
+                Divider()
+                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Equalizer, listOf(0xFFFF3D7F, 0xFF7B2FF7)), "Equalizer", com.metrolist.shared.ui.vt("Shape your sound", "Atur karakter suara"), actions.onEqualizer)
+                Divider()
+                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Lyrics, listOf(0xFF00C2FF, 0xFF7B2FF7)), com.metrolist.shared.ui.vt("Lyrics sources", "Sumber lirik"), com.metrolist.shared.ui.vt("Pick and order lyrics providers", "Pilih & urutkan penyedia lirik"), actions.onLyricsSources)
             }
             Spacer(Modifier.height(14.dp))
             Card {
