@@ -86,7 +86,8 @@ Environment (Windows, PowerShell):
 ```powershell
 Set-Location C:\dev\metrolist
 $env:JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.13.102-hotspot"
-$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+# Real SDK location (the Claude desktop app virtualizes AppData, so it is not in %LOCALAPPDATA%\Android\Sdk)
+$env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk"
 & "$env:USERPROFILE\.gradle\manual\gradle-9.8.2\bin\gradle.bat" :androidApp:assembleDebug --console=plain --no-parallel --max-workers=1 "-Pkotlin.compiler.execution.strategy=in-process" "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
 ```
 
