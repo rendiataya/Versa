@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#08080A;font-family:'Plus Jakarta Sans',sans-serif;color:#F4F3EE;padding:40px 44px;width:1640px}
+h1{font-size:40px;font-weight:800}h1 i{color:#C9B8FF}
+.sub{color:rgba(244,243,238,.55);font-size:15px;margin:6px 0 30px}
+.row{display:flex;gap:34px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px}
+.tag{font-size:12px;font-weight:700;letter-spacing:1.8px;color:rgba(244,243,238,.55)}
+.tag b{color:#C9B8FF;font-size:22px;letter-spacing:0;margin-right:8px}
+.card{width:480px;height:360px;border-radius:26px;position:relative;overflow:hidden;padding:30px 32px;display:flex;flex-direction:column}
+.cover{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#7B2FF7,#FF3D7F,#FFD200);flex:none}
+.head{display:flex;gap:14px;align-items:center;height:56px}
+.head .t{font-weight:800;font-size:17px;line-height:1.15}.head .a{font-size:13px;opacity:.6;margin-top:3px}
+.lyr{font-weight:800;font-size:25px;line-height:1.28;margin-top:auto;margin-bottom:auto}
+.wm{position:absolute;right:24px;bottom:20px;font-weight:800;font-size:13px;letter-spacing:.5px;opacity:.75;display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#C9B8FF;box-shadow:0 0 10px #C9B8FF}
+/* A */
+.A{background:radial-gradient(circle at 15% 10%,rgba(123,47,247,.55),transparent 55%),radial-gradient(circle at 90% 95%,rgba(255,61,127,.35),transparent 55%),#0D0B14;border:1px solid rgba(255,255,255,.14)}
+.A .lyr span{color:#E6DEFF;text-shadow:0 0 18px rgba(170,140,255,.7)}
+/* B */
+.B{background:linear-gradient(160deg,#C9B8FF,#7FE3FF);color:#0D0B14}
+.B .lyr{font-size:27px}.B .wm{opacity:.85}.B .dot{background:#0D0B14;box-shadow:none}
+.B .cover{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+/* C */
+.C{background:#0D0B14;border:1px solid rgba(255,255,255,.14)}
+.C:before{content:"";position:absolute;inset:-40px;background:linear-gradient(135deg,#7B2FF7,#FF3D7F,#FFD200);filter:blur(70px);opacity:.55}
+.C>*{position:relative}.C>.wm,.C>.code{position:absolute}.C .glass{margin-bottom:22px}
+.C .glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px 22px;margin-top:18px;flex:1;display:flex;align-items:center}
+.C .lyr{font-size:23px;margin:0}
+.code{position:absolute;right:22px;bottom:16px;display:flex;align-items:center;gap:4px;height:24px}
+.code i{display:block;width:4px;border-radius:2px;background:#F4F3EE}
+/* picker */
+.phone{width:360px;height:740px;border-radius:40px;background:#0E0D13;border:1px solid rgba(255,255,255,.12);padding:22px 18px;position:relative;overflow:hidden}
+.phone h2{font-size:24px;font-weight:800}.phone h2 i{color:#C9B8FF}
+.ln{padding:11px 14px;border-radius:16px;font-weight:700;font-size:16px;margin-top:6px;color:rgba(244,243,238,.5);display:flex;justify-content:space-between;align-items:center}
+.ln.on{background:rgba(201,184,255,.14);color:#F4F3EE;border:1px solid rgba(201,184,255,.4)}
+.ck{width:20px;height:20px;border-radius:50%;border:1.6px solid rgba(255,255,255,.3)}
+.on .ck{background:#C9B8FF;border-color:#C9B8FF}
+.fit{font-size:12px;color:#C9B8FF;margin:12px 2px}
+.btns{position:absolute;left:18px;right:18px;bottom:22px;display:flex;gap:10px}
+.pill{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.p1{background:#F4F3EE;color:#0D0B14}.p2{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.apps{display:flex;gap:12px;margin-top:14px}
+.app{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.note{font-size:13px;color:rgba(244,243,238,.55);max-width:480px;line-height:1.45}
+</style></head><body>
+<h1>Share lyrics. <i>three looks.</i></h1>
+<div class="sub">4:3 card · cover + title + artist on top · chosen lines · Versa mark bottom right (later: scan code). Lyrics below are placeholder text.</div>
+<div class="row">
+ <div class="col"><div class="tag">PICKER</div>
+  <div class="phone"><h2>Pick lines. <i>max 4.</i></h2>
+   <div class="ln">Lampu kota mulai redup<div class="ck"></div></div>
+   <div class="ln on">Kau dan aku di persimpangan<div class="ck"></div></div>
+   <div class="ln on">Langkah kecil yang kita simpan<div class="ck"></div></div>
+   <div class="ln on">Jadi cerita sepanjang jalan<div class="ck"></div></div>
+   <div class="ln">Hujan turun tanpa pesan<div class="ck"></div></div>
+   <div class="ln">Kita tetap berjalan<div class="ck"></div></div>
+   <div class="fit">3 lines · fits the 4:3 card</div>
+   <div class="tag" style="margin-top:6px">SEND TO</div>
+   <div class="apps"><div class="app">WA</div><div class="app">IG</div><div class="app">FB</div><div class="app">DC</div><div class="app">X</div><div class="app">···</div></div>
+   <div class="btns"><div class="pill p2">Copy link</div><div class="pill p1">Share image</div></div>
+  </div></div>
+ <div class="col" style="gap:30px">
+  <div class="row" style="gap:30px">
+   <div class="col"><div class="tag"><b>A</b>GLOW NIGHT</div>
+    <div class="card A"><div class="head"><div class="cover"></div><div><div class="t">Persimpangan</div><div class="a">Nama Artis</div></div></div>
+     <div class="lyr">Kau dan aku di persimpangan<br><span>Langkah kecil yang kita simpan</span><br>Jadi cerita sepanjang jalan</div>
+     <div class="wm"><div class="dot"></div>Versa</div></div></div>
+   <div class="col"><div class="tag"><b>B</b>LILAC PASTEL</div>
+    <div class="card B"><div class="head"><div class="cover"></div><div><div class="t">Persimpangan</div><div class="a">Nama Artis</div></div></div>
+     <div class="lyr">Kau dan aku di persimpangan<br>Langkah kecil yang kita simpan<br>Jadi cerita sepanjang jalan</div>
+     <div class="wm"><div class="dot"></div>Versa</div></div></div>
+  </div>
+  <div class="row" style="gap:30px">
+   <div class="col"><div class="tag"><b>C</b>COVER BLUR + GLASS</div>
+    <div class="card C"><div class="head"><div class="cover"></div><div><div class="t">Persimpangan</div><div class="a">Nama Artis</div></div></div>
+     <div class="glass"><div class="lyr">Kau dan aku di persimpangan<br>Langkah kecil yang kita simpan<br>Jadi cerita sepanjang jalan</div></div>
+     <div class="wm" style="bottom:8px;right:30px"><div class="dot"></div>Versa</div></div></div>
+   <div class="col"><div class="tag"><b>C</b>LATER · SCAN CODE INSTEAD OF MARK</div>
+    <div class="card C"><div class="head"><div class="cover"></div><div><div class="t">Persimpangan</div><div class="a">Nama Artis</div></div></div>
+     <div class="glass"><div class="lyr">Kau dan aku di persimpangan<br>Langkah kecil yang kita simpan<br>Jadi cerita sepanjang jalan</div></div>
+     <div class="code" style="bottom:6px;right:30px"><div class="dot" style="margin-right:4px"></div><i style="height:8px"></i><i style="height:18px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:6px"></i><i style="height:16px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:14px"></i><i style="height:8px"></i></div></div>
+    <div class="note">Scan code: bars encode a short link (QR is the easy first step). Needs a Versa link page later.</div></div>
+  </div>
+ </div>
+</div>
+</body></html>
