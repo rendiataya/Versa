@@ -2932,8 +2932,12 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
  */
 internal fun versaLinkToYouTube(url: String): String {
     val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return url
-    if (uri.host != com.metrolist.shared.state.VersaLinks.HOST) return url
-    val path = uri.path.orEmpty()
+    val path =
+        when {
+            uri.scheme == "versa" && uri.host == "open" -> "/Versa" + uri.path.orEmpty()
+            uri.host == com.metrolist.shared.state.VersaLinks.HOST -> uri.path.orEmpty()
+            else -> return url
+        }
     return when {
         path.startsWith("/Versa/s") -> uri.getQueryParameter("v")?.let { "https://music.youtube.com/watch?v=$it" } ?: url
         path.startsWith("/Versa/p") -> uri.getQueryParameter("list")?.let { "https://music.youtube.com/playlist?list=$it" } ?: url

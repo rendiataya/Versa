@@ -158,6 +158,14 @@
                 <data android:pathPrefix="/Versa/p" />
             </intent-filter>
 
+            <!-- versa://open/s?v=ID from the share page: works for release and debug builds -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="versa" android:host="open" />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

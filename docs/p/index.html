@@ -19,7 +19,7 @@ var yt=kind==='s'?'https://music.youtube.com/watch?v='+id:'https://music.youtube
 document.getElementById('yt').href=yt;
 if(kind==='s'&&id)document.getElementById('art').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';else document.getElementById('art').style.display='none';
 if(kind==='p')document.getElementById('sub').textContent='A playlist shared from Versa';
-var intent='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.versa.music;S.browser_fallback_url='+encodeURIComponent(location.href+'&noapp=1')+';end';
+var intent='intent://open/'+kind+'/'+location.search+'#Intent;scheme=versa;S.browser_fallback_url='+encodeURIComponent(location.href+'&noapp=1')+';end';
 document.getElementById('open').href=/Android/i.test(navigator.userAgent)?intent:yt;
 if(/Android/i.test(navigator.userAgent)&&id&&!q.get('noapp'))setTimeout(function(){location.href=intent},300);
 </script></body></html>
