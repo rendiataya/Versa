@@ -357,11 +357,11 @@ fun LyricsMenu(
                                             fontWeight = FontWeight.Bold,
                                         )
                                     }
-                                    val sliderState = rememberSliderState(value = offset, steps = 79, valueRange = -2000f..2000f)
-                                    sliderState.value = offset
+                                    val sliderState = rememberSliderState(value = (offset + 2000f) / 4000f)
+                                    sliderState.value = (offset + 2000f) / 4000f
                                     VersaSlider(
                                         state = sliderState,
-                                        onValueChange = { offset = (it / 50f).roundToInt() * 50f },
+                                        onValueChange = { offset = ((it * 4000f - 2000f) / 50f).roundToInt() * 50f },
                                         onValueChangeFinished = { change(offset.toInt()) },
                                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                                     )
