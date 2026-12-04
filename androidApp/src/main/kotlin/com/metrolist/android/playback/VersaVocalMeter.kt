@@ -187,12 +187,16 @@ internal object VersaVocalMeter : VersaVocalSource {
     private var target: Long? = null
     private var applied = 0.0
     private var hasApplied = false
+    private var lastCandidate: Long? = null
+    private var agree = 0
+    private var wordSynced = false
 
     override fun onFrame(positionMs: Long): Long? {
         val lyrics = FloatingLyricsBridge.lyrics.value
         if (lyrics !== lastLyrics) {
             lastLyrics = lyrics
             reset()
+            wordSynced = lyrics.count { !it.words.isNullOrEmpty() } * 2 > lyrics.count { it.text.isNotBlank() }
         }
         val now = System.nanoTime()
         while (true) {
@@ -205,17 +209,34 @@ internal object VersaVocalMeter : VersaVocalSource {
             }
             push(t, p.score, p.loudDb)
         }
+        // Word-synced lyrics (KRC, TTML, …) already carry the provider's real timings: never shift
+        // them. Auto offset only helps line-synced lyrics.
+        if (wordSynced) return null
         val evalNow = now / 1_000_000L
         if (evalNow - lastEvalMs > 2_000L) {
             lastEvalMs = evalNow
-            target = evaluateOffset(lyrics)
+            val candidate = evaluateOffset(lyrics)
+            // Only trust a shift that three checks in a row agree on; a single noisy guess
+            // (music that sounds like a voice) used to pull the lyrics seconds back.
+            if (candidate != null && lastCandidate != null && abs(candidate - lastCandidate!!) <= 160L) {
+                agree++
+            } else {
+                agree = 0
+            }
+            lastCandidate = candidate
+            if (candidate != null && agree >= 2) {
+                val current = target
+                if (current == null || abs(candidate - current) > 250L) target = candidate
+            }
         }
         val goal = target ?: return if (hasApplied) applied.toLong() else null
         if (!hasApplied) {
             applied = goal.toDouble()
             hasApplied = true
         } else {
-            applied += (goal - applied) * 0.04 // glide, never jump
+            // glide slowly (about 3 s for a full correction), never jump
+            val step = (goal - applied) * 0.02
+            applied += step.coerceIn(-12.0, 12.0)
         }
         return applied.toLong()
     }
@@ -230,6 +251,8 @@ internal object VersaVocalMeter : VersaVocalSource {
         target = null
         hasApplied = false
         applied = 0.0
+        lastCandidate = null
+        agree = 0
     }
 
     private fun push(
@@ -265,14 +288,14 @@ internal object VersaVocalMeter : VersaVocalSource {
 
     /** Offset (ms, added to the song position) that best matches lyric line starts to vocal onsets. */
     private fun evaluateOffset(lyrics: List<LyricsEntry>): Long? {
-        if (count < 1_500) return target // need ~30 s of audio
+        if (count < 1_500) return null // need ~30 s of audio
         val from = times[0] + 3_000L
         val to = times[count - 1] - 3_000L
         val onsets = ArrayList<Long>()
         for (i in 1 until count) if (active[i] && !active[i - 1]) onsets += times[i]
-        if (onsets.size < 6) return target
+        if (onsets.size < 6) return null
         val lines = lyrics.filter { e -> e.time in from..to && e.text.any { it.isLetterOrDigit() } }.map { it.time }
-        if (lines.size < 6) return target
+        if (lines.size < 6) return null
 
         fun hits(off: Long): Int =
             lines.count { lt ->
@@ -293,7 +316,7 @@ internal object VersaVocalMeter : VersaVocalSource {
         val atZero = hits(0L)
         val ratio = best.toFloat() / lines.size
         // Confident only when clearly better than no shift and most lines agree.
-        if (ratio < 0.45f || best - atZero < maxOf(2, lines.size / 6)) return target
+        if (ratio < 0.45f || best - atZero < maxOf(2, lines.size / 6)) return null
         if (abs(bestOff) < 120L) return 0L
         // A line at lyric time T is heard at T + off, so the lyric clock runs `off` behind.
         return -bestOff
