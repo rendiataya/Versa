@@ -962,9 +962,6 @@ fun VersaInterludeDots(
     }
 }
 
-/** True when the provider gave real per-word timings (not just a time per line). */
-fun versaHasWordTiming(entry: LyricsEntry): Boolean = entry.words?.any { it.text.isNotBlank() && !it.isLineTimed } == true
-
 /** Word timings for a line: syllables of one word are joined ("rin"+"du" → "rindu"). */
 fun versaWordTimes(
     entry: LyricsEntry,
@@ -1020,13 +1017,7 @@ fun VersaKaraokeLine(
     val clock = LocalVersaClock.current ?: { positionMs }
     val sungColor = if (secondVoice) Color(0xFF7FE3FF) else Glow
     val glow = if (secondVoice) Color(0xB37FE3FF) else Color(0xB3AA8CFF)
-    // Real word timings: karaoke word by word. Line timing only: like Metrolist, the whole line
-    // lights up the moment it starts (a quick 250ms sweep) instead of guessing each word.
-    val words =
-        remember(entry, endMs) {
-            val timed = versaWordTimes(entry, endMs)
-            if (versaHasWordTiming(entry)) timed else timed.map { Triple(it.first, entry.time, entry.time + 250L) }
-        }
+    val words = remember(entry, endMs) { versaWordTimes(entry, endMs) }
     val scale = if (entry.isBackground) 0.8f else 1f
     val style =
         TextStyle(
