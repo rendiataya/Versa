@@ -62,6 +62,7 @@ fun StatsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val playItem = rememberStatisticsPlaybackAction()
     val openItemMenu = rememberStatisticsItemMenu(uiState, viewModel)
+    val versaTopSongItems = uiState.topSongs.mapIndexed { i, s -> s.toStatisticsItem(i) }
     // Versa: the full statistics page (summary, activity, when you listen, habits, tops).
     VersaStatsContent(
         state = uiState,
@@ -75,8 +76,8 @@ fun StatsScreen(
             context.startActivity(android.content.Intent.createChooser(intent, shareLabel).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         },
         onPeriod = { viewModel.setPeriod(it) },
-        onPlaySong = { i -> uiState.topSongs.getOrNull(i)?.let { playItem(it.toStatisticsItem(i)) } },
-        onSongMenu = { i -> uiState.topSongs.getOrNull(i)?.let { openItemMenu(it.toStatisticsItem(i)) } },
+        onPlaySong = { i -> versaTopSongItems.getOrNull(i)?.let { playItem(it) } },
+        onSongMenu = { i -> versaTopSongItems.getOrNull(i)?.let { openItemMenu(it) } },
         onSeeAll = { detail -> onOpenDetail(detail.name, uiState.period.name, uiState.dateRange, uiState.mode) },
     )
     if (false) StatisticsScreen(
