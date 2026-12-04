@@ -53,6 +53,6 @@ internal fun krcToMlx(
 
 private val krcCredits =
     Regex(
-        "^(?:作词|作曲|词|曲|编曲|制作人|词曲|填词|混音|录音|监制|作詞|作曲者|編曲|Lyrics|Composer|Composed by|Written by|Arranger|Producer)\s*[:：]",
+        "^(?:作词|作曲|词|曲|编曲|制作人|词曲|填词|混音|录音|监制|作詞|作曲者|編曲|Lyrics|Composer|Composed by|Written by|Arranger|Producer)\\s*[:：]",
         RegexOption.IGNORE_CASE,
     )

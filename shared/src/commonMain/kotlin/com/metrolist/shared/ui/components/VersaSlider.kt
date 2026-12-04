@@ -75,9 +75,7 @@ private fun VersaSliderThumb() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VersaSliderTrack(state: SliderState) {
-    val range = state.valueRange
-    val span = (range.endInclusive - range.start).takeIf { it > 0f } ?: 1f
-    val fraction = ((state.value - range.start) / span).coerceIn(0f, 1f)
+    val fraction = state.coercedValueAsFraction
     Canvas(Modifier.fillMaxWidth().height(4.dp)) {
         val h = size.height
         val radius = CornerRadius(h / 2f, h / 2f)

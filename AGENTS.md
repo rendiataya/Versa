@@ -168,13 +168,11 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   (seek bar excluded). Lyric sync: the lyric clock reads the real player position every frame
   (player + Lyric Orbit), word timings are clipped instead of compressed, KuGou fetches KRC
   (per-character timing, decoded in `KrcDecoder.kt`, inflate via expect/actual) before LRC.
-  → **Next step:** run a debug build to catch compile errors, then device-test.
-- The last successful debug build was before the Versa Prism change.
+  → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 
 ## 8. Known gaps / TODO
 
-- Not yet compiled: everything listed in section 7 "since v1.0.0".
 - Lyrics with only line timing are estimated per word; perfect sync needs word-synced providers.
 - Statistics cannot show skip rate or "% from downloads" (not recorded); no "vs last month" yet.
 - ListenBrainz has no brand logo in the app (uses a generic icon).
