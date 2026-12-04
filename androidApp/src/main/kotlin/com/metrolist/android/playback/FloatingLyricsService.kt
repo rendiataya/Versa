@@ -315,7 +315,13 @@ private fun compactChunk(): Triple<String, Long, Long>? {
     if (text.isNotEmpty()) chunks += text to at
     val ci = chunks.indexOfLast { it.second <= pos }.coerceAtLeast(0)
     val cEnd = chunks.getOrNull(ci + 1)?.second ?: end
-    islandChunkWords = timedWords.filter { it.second >= chunks[ci].second && it.second < cEnd }
+    islandChunkWords =
+        timedWords
+            .filter { it.second >= chunks[ci].second && it.second < cEnd }
+            .let { ws ->
+                // Line timing only: light the chunk at once (Metrolist style) instead of guessing words.
+                if (com.metrolist.shared.ui.player.versaHasWordTiming(e)) ws else ws.map { Triple(it.first, chunks[ci].second, chunks[ci].second + 250L) }
+            }
     return Triple(chunks[ci].first, chunks[ci].second, cEnd)
 }
 
