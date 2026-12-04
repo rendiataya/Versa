@@ -269,6 +269,7 @@ internal class VersaPlayerActions(
     val onShuffle: () -> Unit,
     val onRepeat: () -> Unit,
     val onLyricsMode: (Boolean) -> Unit,
+    val onLyricsSource: () -> Unit = {},
 )
 
 /**
@@ -328,7 +329,17 @@ internal fun VersaNowPlaying(
                     Text("$source$count", color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            GlassCircle(com.metrolist.shared.ui.icons.MetrolistIcons.Filled.MoreHoriz, actions.onMenu)
+            // In lyrics mode the right button picks the lyrics provider; otherwise it opens the menu.
+
+            if (state.isLyricsMode) {
+
+                GlassCircle(com.metrolist.shared.ui.icons.MetrolistIcons.Filled.Lyrics, actions.onLyricsSource)
+
+            } else {
+
+                GlassCircle(com.metrolist.shared.ui.icons.MetrolistIcons.Filled.MoreHoriz, actions.onMenu)
+
+            }
         }
 
         AnimatedContent(

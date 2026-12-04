@@ -1376,6 +1376,7 @@ fun PlayerScreen(
                                         onShuffle = viewModel::toggleShuffle,
                                         onRepeat = viewModel::toggleRepeat,
                                         onLyricsMode = { viewModel.setLyricsVisible(it) },
+                                        onLyricsSource = { showLyricsMenu = true },
                                     ),
                                 bottomReserve = VersaUpNextBarHeight,
                             )

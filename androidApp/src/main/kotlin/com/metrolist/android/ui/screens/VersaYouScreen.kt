@@ -176,8 +176,6 @@ fun VersaYouScreen(
                 Row1(IconTile.Symbol(MetrolistIcons.Outlined.Link, listOf(0xFF11998E, 0xFF38EF7D)), com.metrolist.shared.ui.vt("Integrations", "Integrasi"), "Discord, Last.fm, ListenBrainz", actions.onIntegrations)
                 Divider()
                 Row1(IconTile.Symbol(MetrolistIcons.Outlined.Equalizer, listOf(0xFFFF3D7F, 0xFF7B2FF7)), "Versa Prism", com.metrolist.shared.ui.vt("Equalizer · shape your sound", "Equalizer · atur karakter suara"), actions.onEqualizer)
-                Divider()
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Lyrics, listOf(0xFF00C2FF, 0xFF7B2FF7)), com.metrolist.shared.ui.vt("Lyrics sources", "Sumber lirik"), com.metrolist.shared.ui.vt("Pick and order lyrics providers", "Pilih & urutkan penyedia lirik"), actions.onLyricsSources)
             }
             Spacer(Modifier.height(14.dp))
             Card {
