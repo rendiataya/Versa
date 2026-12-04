@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#151517;color:#F4F3EE;font-family:'Plus Jakarta Sans',sans-serif;padding:36px 40px;display:flex;gap:34px;width:max-content}
+.fig{width:390px}.fig h2{font-size:20px;font-weight:800;margin-bottom:16px}.fig h2 small{display:block;font-size:12px;font-weight:500;opacity:.55;margin-top:4px}
+.phone{width:390px;height:1180px;border-radius:40px;overflow:hidden;position:relative;background:#08080A}
+.glow{position:absolute;inset:0;background:radial-gradient(420px 420px at 8% 12%,rgba(123,47,247,.5),transparent 70%),radial-gradient(380px 340px at 92% 4%,rgba(0,194,255,.28),transparent 70%)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:120px;border-radius:34px 34px 0 0;background:rgba(20,18,28,.97);border:1px solid rgba(255,255,255,.1);padding:10px 18px}
+.grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:2px auto 12px}
+svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:rgba(244,243,238,.55)}
+.hdr{display:flex;align-items:center;gap:14px;padding:2px 2px 12px}
+.cw{width:76px;height:76px;display:grid;place-items:center;position:relative}
+.halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(201,184,255,.38),transparent 70%)}
+.cover{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,#7B2FF7,#00C2FF);border:1px solid rgba(255,255,255,.2);position:relative}
+.title{font-size:17.5px;font-weight:800}.artist{font-size:12.5px;color:rgba(244,243,238,.55);margin-top:2px}
+.circle{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,255,255,.3);color:#FF6F8A}
+.circle svg{fill:#FF6F8A}
+.circrow{display:flex;justify-content:space-between;padding:6px 8px 4px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px;font-size:10px;font-weight:700}
+.cb .c{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,255,255,.3);color:#E6DEFF}
+.cap{font-size:9.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:rgba(244,243,238,.5);padding:14px 6px 7px}
+.card{border-radius:24px;padding:4px 10px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.09);border-top-color:rgba(255,255,255,.22)}
+.item{display:flex;align-items:center;gap:14px;padding:12px 8px;font-size:14.5px;font-weight:600}
+.item .t{flex:1}.sub{display:block;font-size:11px;font-weight:500;opacity:.5;margin-top:1px}
+.sep{height:1px;margin-left:43px;background:rgba(255,255,255,.06)}
+.volrow{display:flex;align-items:center;gap:12px;padding:12px 8px}
+.sl{position:relative;height:20px;flex:1;display:flex;align-items:center}
+.tr{height:4px;border-radius:2px;width:100%;background:rgba(255,255,255,.14)}
+.fb{position:absolute;left:0;height:4px;border-radius:2px;background:#C9B8FF}
+.kn{position:absolute;width:15px;height:15px;border-radius:50%;background:#F4F3EE;box-shadow:0 0 12px rgba(201,184,255,.65)}
+.pct{color:#C9B8FF;font-size:11px;font-weight:800;min-width:34px;text-align:right}
+.danger{color:#FF6F8A}
+.box{border-radius:24px;padding:14px 16px 10px;margin-bottom:14px}
+.box .top{display:flex;justify-content:space-between;align-items:center}
+.lbl{font-size:13px;font-weight:600}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3A4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/></symbol>
+<symbol id="radio" viewBox="0 0 24 24"><path d="M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0zM8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/></symbol>
+<symbol id="pladd" viewBox="0 0 24 24"><path d="M4.5 6.5h11M4.5 11h11M4.5 15.5h6.5M17.5 13.5v6M14.5 16.5h6"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M18.5 7.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM10.5 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM18.5 16.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM10.3 10.8l3.4-2.1M10.3 13.2l3.4 2.1"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11M12 15l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+<symbol id="timer" viewBox="0 0 24 24"><path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><path d="M16 8.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0zM4.5 20a7.5 7.5 0 0 1 15 0z"/></symbol>
+<symbol id="album" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM12 11v5M12 8h.01"/></symbol>
+<symbol id="eq" viewBox="0 0 24 24"><path d="M6 20v-6M6 10V4M12 20v-9M12 7V4M18 20v-4M18 12V4M4 14h4M10 7h4M16 12h4"/></symbol>
+<symbol id="speed" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M7.5 17h0"/></symbol>
+<symbol id="lyrics" viewBox="0 0 24 24"><path d="M5 5.5h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-4 3v-3H5zM8.5 10h7M8.5 13.5h4.5"/></symbol>
+<symbol id="groups" viewBox="0 0 24 24"><path d="M12.5 8.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM3.5 19a6 6 0 0 1 12 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a6 6 0 0 1 3 5"/></symbol>
+<symbol id="dislike" viewBox="0 0 24 24"><path d="M7.5 4.5v9M7.5 13.5l3.5 6a2 2 0 0 0 2.4-2.3l-.7-3.2h5a2 2 0 0 0 2-2.3l-1-5.5a2 2 0 0 0-2-1.7H7.5M4.5 4.5h3v9h-3z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="fig">
+<h2>B+ · Versa Compact <small>Layout B, ikon Versa line (1.75 stroke) semua, caption + garis pemisah seperti A</small></h2>
+<div class="phone"><div class="glow"></div><div class="dim"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="hdr"><div class="cw"><div class="halo"></div><div class="cover"></div></div>
+<div style="flex:1"><div class="title">Membasuh</div><div class="artist">Hindia, Rara Sekar · Kalah Bertaruh</div></div>
+<div class="circle"><svg class="i"><use href="#heart"/></svg></div></div>
+<div class="circrow">
+<div class="cb"><div class="c"><svg class="i"><use href="#radio"/></svg></div>Radio</div>
+<div class="cb"><div class="c"><svg class="i"><use href="#pladd"/></svg></div>Playlist</div>
+<div class="cb"><div class="c"><svg class="i"><use href="#share"/></svg></div>Share</div>
+<div class="cb"><div class="c"><svg class="i"><use href="#download"/></svg></div>Download</div></div>
+
+<div class="cap">Sound</div>
+<div class="card">
+<div class="volrow"><svg class="i muted"><use href="#vol"/></svg><div class="sl"><div class="tr"></div><div class="fb" style="width:62%"></div><div class="kn" style="left:calc(62% - 7px)"></div></div><div class="pct">62%</div></div>
+<div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#eq"/></svg><span class="t">Equalizer<span class="sub">Versa Prism</span></span><svg class="i muted" style="width:16px"><use href="#chev"/></svg></div>
+<div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#speed"/></svg><span class="t">Speed &amp; pitch<span class="sub">1.0×</span></span><svg class="i muted" style="width:16px"><use href="#chev"/></svg></div>
+<div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#timer"/></svg><span class="t">Sleep timer<span class="sub">58:12 left</span></span></div>
+</div>
+
+<div class="cap">About this song</div>
+<div class="card">
+<div class="item"><svg class="i muted"><use href="#person"/></svg><span class="t">Go to artist<span class="sub">Rara Sekar</span></span><svg class="i muted" style="width:16px"><use href="#chev"/></svg></div>
+<div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#album"/></svg><span class="t">Go to album<span class="sub">Kalah Bertaruh</span></span><svg class="i muted" style="width:16px"><use href="#chev"/></svg></div>
+<div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#info"/></svg><span class="t">Song details</span></div>
+</div>
+
+<div class="cap">Together</div>
+<div class="card">
+<div class="item"><svg class="i muted"><use href="#groups"/></svg><span class="t">Listen together</span></div>
+</div>
+
+<div class="cap">Song options</div>
+<div class="card">
+<div class="item"><svg class="i muted"><use href="#lyrics"/></svg><span class="t">Lyrics offset</span></div>
+<div class="sep"></div>
+<div class="item danger"><svg class="i"><use href="#dislike"/></svg><span class="t">Dislike song</span></div>
+</div>
+</div></div></div>
+
+<div class="fig">
+<h2>Slider Versa <small>Semua slider di app (seek, speed/pitch, EQ, setting) pakai gaya slider volume</small></h2>
+<div class="box card"><div class="top"><div class="cap" style="padding:0">Speed</div><div class="pct">1.0×</div></div><div class="sl" style="margin-top:6px"><div class="tr"></div><div class="fb" style="width:40%"></div><div class="kn" style="left:calc(40% - 7px)"></div></div></div>
+<div class="box card"><div class="top"><div class="cap" style="padding:0">Pitch</div><div class="pct">+0</div></div><div class="sl" style="margin-top:6px"><div class="tr"></div><div class="fb" style="width:50%"></div><div class="kn" style="left:calc(50% - 7px)"></div></div></div>
+<div class="box card"><div class="top"><span class="lbl">Lyrics text size</span><div class="pct">24 sp</div></div><div class="sl" style="margin-top:6px"><div class="tr"></div><div class="fb" style="width:55%"></div><div class="kn" style="left:calc(55% - 7px)"></div></div></div>
+<div class="box card"><div class="top"><span class="lbl">Crossfade</span><div class="pct">6 s</div></div><div class="sl" style="margin-top:6px"><div class="tr"></div><div class="fb" style="width:30%"></div><div class="kn" style="left:calc(30% - 7px)"></div></div></div>
+<p style="font-size:11.5px;opacity:.55;line-height:1.5;padding:4px 6px">Track 4px abu 14%, isi lilac #C9B8FF, knob cream 15px dengan glow lilac, nilai di kanan warna lilac. Seek bar gelombang di player tetap (khas Versa).</p>
+</div>
+</body></html>
