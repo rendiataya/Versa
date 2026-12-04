@@ -222,6 +222,15 @@ fun LyricsMenu(
             item {
                 VersaMenuCircleActions(
                     listOfNotNull(
+                        PlayerMenuAction(
+                            icon = MetrolistIcons.Outlined.Share,
+                            title = vt("Share", "Bagikan"),
+                            enabled = lyrics.any { it.text.isNotBlank() },
+                            onClick = {
+                                com.metrolist.shared.state.VersaLyricShare.picking.value = true
+                                onDismiss()
+                            },
+                        ),
                         onLoadProviderResults?.let {
                             PlayerMenuAction(
                                 icon = MetrolistIcons.Outlined.Search,
@@ -239,7 +248,7 @@ fun LyricsMenu(
                                 },
                             )
                         },
-                        onLyricsChanged?.let {
+                        onLyricsChanged?.takeIf { false }?.let {
                             PlayerMenuAction(
                                 icon = MetrolistIcons.Outlined.Edit,
                                 title = stringResource(Res.string.edit),
@@ -269,7 +278,7 @@ fun LyricsMenu(
                 VersaMenuSection(
                     caption = vt("Display", "Tampilan"),
                     actions =
-                        listOf(
+                        listOfNotNull(
                             PlayerMenuAction(
                                 icon = MetrolistIcons.Outlined.Translate,
                                 title = vt("Show translation", "Tampilkan terjemahan"),
@@ -330,6 +339,18 @@ fun LyricsMenu(
                                     onDismiss()
                                 },
                             ),
+                            onLyricsChanged?.let {
+                                PlayerMenuAction(
+                                    icon = MetrolistIcons.Outlined.Edit,
+                                    title = stringResource(Res.string.edit),
+                                    description = vt("Fix words or timing", "Perbaiki kata atau waktu"),
+                                    onClick = {
+                                        editText = TextFieldValue(LyricsUtils.lyricsForEditing(rawLyrics, lyrics))
+                                        editorSong = songId to songTitle
+                                        showEditDialog = true
+                                    },
+                                )
+                            },
                         ),
                 )
             }

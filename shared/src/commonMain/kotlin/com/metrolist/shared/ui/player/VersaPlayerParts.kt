@@ -356,7 +356,7 @@ internal fun VersaNowPlaying(
             modifier = Modifier.weight(1f),
         ) { lyricsMode ->
             if (lyricsMode) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalVersaClock provides versaClock) { LyricsMode(state.lyrics, lyricPosition, actions) }
+                androidx.compose.runtime.CompositionLocalProvider(LocalVersaClock provides versaClock) { LyricsMode(state.lyrics, lyricPosition, actions, state.song) }
             } else {
                 androidx.compose.runtime.CompositionLocalProvider(LocalVersaClock provides versaClock) { PlayerBody(state, lyricPosition, actions) }
             }
@@ -552,6 +552,7 @@ private fun LyricsMode(
     lyrics: List<LyricsEntry>,
     lyricPosition: Long,
     actions: VersaPlayerActions,
+    song: PlayerViewModel.SongUiModel? = null,
 ) {
     val visible = lyrics.withIndex().filter { it.value.text.isNotBlank() }
     val firstAgent = remember(lyrics) { lyrics.firstOrNull { it.agent != null && versaVoiceOf(it, null) != VersaVoice.BOTH }?.agent }
@@ -575,16 +576,37 @@ private fun LyricsMode(
     var lastUserScroll by remember { mutableStateOf<kotlin.time.TimeSource.Monotonic.ValueTimeMark?>(null) }
     val dragging by listState.interactionSource.collectIsDraggedAsState()
     LaunchedEffect(dragging) { if (dragging) lastUserScroll = kotlin.time.TimeSource.Monotonic.markNow() }
+    // Versa share: pick one connected block of lines; the rest goes dark.
+    val picking by com.metrolist.shared.state.VersaLyricShare.picking.collectAsState()
+    var selA by remember { mutableStateOf(-1) }
+    var selB by remember { mutableStateOf(-1) }
+    LaunchedEffect(picking) {
+        if (!picking) {
+            selA = -1
+            selB = -1
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.metrolist.shared.state.VersaLyricShare.picking.value = false } }
+    fun linesOf(a: Int, b: Int) = (a..b).map { visible[it].value.text }
+    fun pick(p: Int) {
+        when {
+            selA < 0 || p in selA..selB -> { selA = p; selB = p }
+            p < selA -> if (com.metrolist.shared.state.VersaLyricShare.fits(linesOf(p, selB))) selA = p
+            else -> if (com.metrolist.shared.state.VersaLyricShare.fits(linesOf(selA, p))) selB = p
+        }
+    }
     LaunchedEffect(currentPos) {
         if (currentPos < 0) return@LaunchedEffect
+        if (picking) return@LaunchedEffect
         val sinceUser = lastUserScroll?.elapsedNow()?.inWholeMilliseconds ?: Long.MAX_VALUE
         if (sinceUser < 3_000L) return@LaunchedEffect
         listState.versaScrollToLine(currentPos, 0.3f)
     }
+    Box(Modifier.fillMaxSize()) {
     androidx.compose.foundation.lazy.LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 40.dp),
+        contentPadding = PaddingValues(start = 26.dp, end = 26.dp, top = 40.dp, bottom = if (picking) 120.dp else 40.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         items(visible.size, key = { visible[it].index }) { pos ->
@@ -593,9 +615,30 @@ private fun LyricsMode(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clickable(interactionSource = null, indication = null) { actions.onSeek(entry.time) }, // Versa: no clip, so glow and pop are never cut
+                    .combinedClickable(
+                        interactionSource = null,
+                        indication = null,
+                        onLongClick = {
+                            com.metrolist.shared.state.VersaLyricShare.picking.value = true
+                            selA = pos
+                            selB = pos
+                        },
+                    ) { if (picking) pick(pos) else actions.onSeek(entry.time) }, // Versa: no clip, so glow and pop are never cut
             ) {
-                if (distance == 0) {
+                if (picking) {
+                    val on = selA >= 0 && pos in selA..selB
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(if (on) Color(0x1FC9B8FF) else Color.Transparent)
+                            .border(1.dp, if (on) Color(0x59C9B8FF) else Color.Transparent, RoundedCornerShape(18.dp))
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        if (on) Box(Modifier.align(Alignment.CenterStart).offset(x = (-14).dp).width(4.dp).height(26.dp).clip(CircleShape).background(Color(0xFFC9B8FF)))
+                        VersaStaticLyricLine(entry, 26.sp, 30.sp, if (on) Cream else Cream.copy(alpha = 0.14f), versaVoiceOf(entry, firstAgent).textAlign, extrasAlpha = if (on) 1f else 0.2f)
+                    }
+                } else if (distance == 0) {
                     Column {
                         VersaKaraokeLine(entry, versaLineEnd(lyrics, visible[pos].index), lyricPosition, 30.sp, voice = versaVoiceOf(entry, firstAgent))
                         if (versaInInterlude(lyrics, lyricPosition)) VersaInterludeDots(modifier = Modifier.padding(top = 22.dp))
@@ -610,6 +653,76 @@ private fun LyricsMode(
                     VersaStaticLyricLine(entry, 26.sp, 30.sp, Cream.copy(alpha = alpha), versaVoiceOf(entry, firstAgent).textAlign, extrasAlpha = (alpha + 0.2f).coerceAtMost(1f))
                 }
             }
+        }
+    }
+    if (picking) {
+        VersaPickBar(
+            count = if (selA < 0) 0 else selB - selA + 1,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onCancel = { com.metrolist.shared.state.VersaLyricShare.picking.value = false },
+            onShare = {
+                if (selA >= 0 && song != null) {
+                    com.metrolist.shared.state.VersaLyricShare.share?.invoke(
+                        com.metrolist.shared.state.VersaLyricShareRequest(
+                            songId = song.id,
+                            title = song.title,
+                            artist = song.artists.joinToString(", ") { it.name },
+                            artwork = song.thumbnail,
+                            lines = linesOf(selA, selB),
+                        ),
+                    )
+                    com.metrolist.shared.state.VersaLyricShare.picking.value = false
+                }
+            },
+        )
+    }
+    }
+}
+
+/** Bottom glass bar while picking lines to share. */
+@Composable
+private fun VersaPickBar(
+    count: Int,
+    modifier: Modifier,
+    onCancel: () -> Unit,
+    onShare: () -> Unit,
+) {
+    Row(
+        modifier
+            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .fillMaxWidth()
+            .height(64.dp)
+            .clip(RoundedCornerShape(32.dp))
+            .background(Color(0xE6141220))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(32.dp))
+            .padding(start = 8.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            com.metrolist.shared.ui.vt("Cancel", "Batal"),
+            color = Cream.copy(alpha = 0.7f),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.clip(CircleShape).clickable(onClick = onCancel).padding(horizontal = 14.dp, vertical = 10.dp),
+        )
+        Text(
+            if (count == 0) com.metrolist.shared.ui.vt("Tap a line", "Ketuk baris") else com.metrolist.shared.ui.vt("$count lines", "$count baris"),
+            color = Cream,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            Modifier
+                .height(48.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(if (count > 0) Cream else Cream.copy(alpha = 0.3f))
+                .clickable(enabled = count > 0, onClick = onShare)
+                .padding(horizontal = 22.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(com.metrolist.shared.ui.vt("Share", "Bagikan"), color = Color(0xFF0D0B14), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
 }

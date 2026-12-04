@@ -181,6 +181,9 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   (`VersaFurigana` -> `LyricsEntry.rubies`). This last batch is not compiled yet. Lyric Orbit uses
   the player's exact lyric clock (`FloatingLyricsBridge.lyricClock()`: live position + auto/user offset)
   and the singing-paced fill; its left/right split is measured so no word is clipped away.
+  Lyric share (design A "Aurora", 3:4): long-press a line in fullscreen lyrics or tap Share in the lyrics
+  menu, pick one connected block (others dim), Share draws the card (`VersaLyricCard`, androidApp/share)
+  and opens the Android share sheet with image + YouTube Music link. Screen stays on in player/lyrics.
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 

@@ -1155,6 +1155,10 @@ fun MetrolistApp(
                     var lyricsVisible by remember { mutableStateOf(false) }
                     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
                     val hostView = LocalView.current
+                    val versaShareContext = androidx.compose.ui.platform.LocalContext.current
+                    LaunchedEffect(Unit) {
+                        com.metrolist.shared.state.VersaLyricShare.share = { request -> com.metrolist.android.share.VersaLyricCard.share(versaShareContext, request) }
+                    }
                     val keepScreenOn =
                         isPlayerExpanded || // Versa: the player and lyrics always keep the screen on
                             (currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore) && activeImport?.isRunning == true)
