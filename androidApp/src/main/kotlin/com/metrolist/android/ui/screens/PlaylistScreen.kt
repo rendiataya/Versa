@@ -308,13 +308,13 @@ fun PlaylistScreen(
         isCoverUploading = true
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                if (info.isLocal || !info.isEditable) {
+                if (true) { // Versa: covers are kept on the device; uploading to YouTube is refused
                     val path = persistLocalCoverBytes(bytes, info.id)
                     if (path != null) {
                         withContext(Dispatchers.Main) {
                             viewModel.setPlaylistCover(path) { result ->
                                 result.onFailure {
-                                    Toast.makeText(context, coverUpdateFailedText, Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, coverUpdateFailedText + (it.message?.let { m -> ": $m" } ?: ""), Toast.LENGTH_LONG).show()
                                 }
                             }
                         }
@@ -370,7 +370,7 @@ fun PlaylistScreen(
 
     fun launchCoverPicker() {
         val info = playlistInfo ?: return
-        if (info.isLocal || !info.isEditable) {
+        if (true) { // Versa: no "uploading to YouTube" note, the cover stays on the device
             coverPicker.launch(arrayOf("image/*"))
         } else {
             showCoverNoteDialog = true

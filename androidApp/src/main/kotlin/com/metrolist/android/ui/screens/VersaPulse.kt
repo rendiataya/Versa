@@ -77,7 +77,7 @@ data class VersaPulseData(
 
 /**
  * The month the Pulse covers, or null when it is not Pulse time. It opens 7 days before a month
- * ends and stays until the 3rd of the next one: February's Pulse runs 25 Feb â 3 Mar.
+ * ends and stays until the 7th of the next one: February's Pulse runs 21 Feb to 7 Mar.
  */
 fun versaPulseMonth(today: LocalDate = LocalDate.now()): LocalDate? {
     val lastDay = today.lengthOfMonth()
