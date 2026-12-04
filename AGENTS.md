@@ -174,7 +174,11 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   `AudioPlayoutTracker`), auto-corrects the lyric offset from vocal onsets and paces line-synced
   fills by detected singing (`VersaVocal`, `rememberVocalPacedClock`). Duets: every lyric line is
   placed by singer from the start (lead left, second right, group/both centred in a lilac+cyan blend,
-  `VersaVoice`).
+  `VersaVoice`). Lyrics menu (fullscreen, top-right) in Versa design A: Sources/Refetch/Edit/Copy circles,
+  Display card (translation + romanize switches), Timing card (offset slider + vocal sync). Romanization
+  and translation show small under each Versa lyric line (`VersaLyricExtras`); translation falls back
+  to keyless Google Translate. Japanese kanji always get a small katakana reading above them
+  (`VersaFurigana` -> `LyricsEntry.rubies`). This last batch is not compiled yet.
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 
