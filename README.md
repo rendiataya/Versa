@@ -17,7 +17,7 @@
 
 <br><br>
 
-**A dark, glassy music player for Android** — karaoke lyrics that light up word by word,<br>a floating lyric island around your camera, and a monthly story of what you listened to.
+**A dark, glassy music player for Android** — karaoke lyrics in perfect sync, in any language,<br>lyric cards you can share, a floating lyric island and a monthly story of what you listened to.
 
 <sub>[Features](#-features) · [Download](#-download--install) · [FAQ](#-faq) · [Build](#%EF%B8%8F-build-from-source) · [Credits](#-credits--license)</sub>
 
@@ -32,13 +32,13 @@
 <td width="50%" valign="top">
 
 #### 🎤 &nbsp;Lyrics that *breathe*
-Every word lights up the moment it's sung. Lines glide instead of jumping, soft dots fill the instrumental breaks, a second singer gets their own color, and any line is one tap away.
+Every word lights up the moment it's sung, in perfect sync with the audio. Japanese, Chinese, Korean and Thai fill character by character, kanji get small furigana, and romanization or translation sit right under each line. Duets keep each singer on their own side.
 
 </td>
 <td width="50%" valign="top">
 
 #### 🏝️ &nbsp;Lyric Island
-A tiny pill that wraps your front camera. The lyric splits around it so you can sing along over any app. Tap to expand, swipe to tuck it away; it hides itself in landscape.
+A tiny pill that wraps your front camera, running on the same clock as the player. The lyric splits around it so you can sing along over any app.
 
 </td>
 </tr>
@@ -46,7 +46,7 @@ A tiny pill that wraps your front camera. The lyric splits around it so you can 
 <td valign="top">
 
 #### 📊 &nbsp;Versa Pulse
-Once a month, your listening story: minutes played, how many songs, your song of the month, your artist and your top five — told as swipeable cards.
+Once a month, your listening story as swipeable cards. Plus full **Statistics**: listening time, a calendar, your favourite hours, habits and your top songs and artists.
 
 </td>
 <td valign="top">
@@ -59,8 +59,8 @@ Glowing covers, glass cards, giant titles and a little motion in every tap. Home
 <tr>
 <td valign="top">
 
-#### 🖼️ &nbsp;Your covers
-Turn up to four songs into a playlist collage, or pick any photo from your gallery.
+#### 💜 &nbsp;Share your lyrics
+Hold a line, pick your favourite part and share a 3:4 card with the cover, plus a Versa link that opens the song straight in the app. Your own playlist covers: a 4-song collage or any photo.
 
 </td>
 <td valign="top">
@@ -74,7 +74,7 @@ Move playlists in from Spotify, Apple Music, Deezer, Tidal, Amazon Music or an M
 <td valign="top">
 
 #### 🎧 &nbsp;Everyday essentials
-Background playback, offline downloads, sleep timer, queue with drag-to-reorder, song identification, history and stats.
+Versa Prism equalizer, background playback, offline downloads, sleep timer, drag-to-reorder queue, song identification, Listen Together and Discord / Last.fm / ListenBrainz.
 
 </td>
 <td valign="top">
@@ -151,9 +151,11 @@ Yes — <b>Settings → Content → App language</b>: English (default) or Bahas
 
 | | |
 |---|---|
-| 🎤 **Lirik karaoke** | Menyala per kata, meluncur halus, ketuk untuk lompat |
+| 🎤 **Lirik karaoke** | Sinkron per kata, termasuk Jepang, Mandarin, Korea & Thai; furigana, romanisasi & terjemahan |
+| 💜 **Share lirik** | Kartu lirik 3:4 + link Versa |
+| 🎚️ **Versa Prism** | Equalizer bawaan |
 | 🏝️ **Lyric Island** | Lirik melayang di sekitar kamera depan |
-| 📊 **Versa Pulse** | Cerita musikmu tiap bulan |
+| 📊 **Pulse & Statistik** | Cerita musikmu tiap bulan + statistik lengkap |
 | 🎨 **Gelap & kaca** | Tampilan serba baru di seluruh app |
 | 🖼️ **Cover custom** | Dari 4 lagu atau foto galeri |
 | 📥 **Import playlist** | Spotify, Apple Music, Deezer, Tidal, Amazon, file |
