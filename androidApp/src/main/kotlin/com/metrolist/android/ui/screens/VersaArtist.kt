@@ -133,7 +133,7 @@ fun VersaArtistContent(
         }
         if (popular.isNotEmpty()) {
             item(key = "popularTitle") {
-                Text("Populer", color = ACream, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 22.dp, top = 24.dp, bottom = 6.dp))
+                Text(com.metrolist.shared.ui.vt("Popular", "Populer"), color = ACream, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 22.dp, top = 24.dp, bottom = 6.dp))
             }
             itemsIndexed(popular, key = { i, s -> "pop_${s.id}_$i" }) { index, song ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -207,7 +207,7 @@ fun VersaArtistContent(
                         .combinedClickable(onClick = onAbout)
                         .padding(18.dp),
                 ) {
-                    Text("Tentang", color = ALilac, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                    Text(com.metrolist.shared.ui.vt("About", "Tentang"), color = ALilac, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                     Text(
                         artist.description.orEmpty(),
                         color = ACream.copy(alpha = 0.75f),

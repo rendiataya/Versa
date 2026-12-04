@@ -480,7 +480,7 @@ class Settings(
     var lyricsAutoScroll by preference(true)
     var lyricsProviderOrder by preference(LyricsProvider.userConfigurable.joinToString(",") { it.name })
     var lyricsEnabledProviders by preference("")
-    var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, false)
+    var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, true) // Versa: per-word timing when a provider has it
     var canvasContentOrder by preference(CanvasContentOrderKey, "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC")
     var canvasEnabledSources by preference(CanvasEnabledSourcesKey, "")
     var lyricsShowTranslations by preference(false)

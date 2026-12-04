@@ -75,7 +75,7 @@ fun VersaCoverSheet(
             Text(vt("Change cover.", "Ganti cover."), color = CCream, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(14.dp))
             if (!pickingSongs) {
-                CoverOption(MetrolistIcons.Filled.MusicNote, vt("Pick songs", "Pilih lagu"), vt("Up to 4 covers from this playlist", "Maksimal 4 cover dari playlist ini")) { pickingSongs = true }
+                CoverOption(MetrolistIcons.Filled.MusicNote, vt("Pick songs", "Pilih ${com.metrolist.shared.ui.vt("songs", "lagu")}"), vt("Up to 4 covers from this playlist", "Maksimal 4 cover dari playlist ini")) { pickingSongs = true }
                 CoverOption(MetrolistIcons.Outlined.Image, vt("From gallery", "Dari galeri"), vt("Use any photo", "Pakai foto apa saja"), onGallery)
                 onReset?.let { CoverOption(MetrolistIcons.Outlined.Delete, vt("Original cover", "Cover asli"), vt("Remove the custom cover", "Hapus cover custom"), it) }
             } else {

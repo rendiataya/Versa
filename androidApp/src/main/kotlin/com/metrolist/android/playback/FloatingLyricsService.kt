@@ -284,6 +284,9 @@ private fun snapshot() =
  * (about 18 characters) that follow the song — by word timings when the lyrics have them,
  * otherwise spread evenly over the line's duration.
  */
+/** Word timings of the chunk the island shows, so its fill follows each sung word. */
+@Volatile private var islandChunkWords: List<Triple<String, Long, Long>> = emptyList()
+
 private fun compactChunk(): Triple<String, Long, Long>? {
     val entries = FloatingLyricsBridge.lyrics.value
     if (entries.isEmpty()) return null
@@ -293,7 +296,8 @@ private fun compactChunk(): Triple<String, Long, Long>? {
     val e = entries[idx]
     val end = com.metrolist.shared.ui.player.versaLineEnd(entries, idx)
     // Shared word timings: syllables joined ("rin"+"du" = "rindu"), line end not stretched over gaps.
-    val words = com.metrolist.shared.ui.player.versaWordTimes(e, end).map { it.first to it.second }
+    val timedWords = com.metrolist.shared.ui.player.versaWordTimes(e, end)
+    val words = timedWords.map { it.first to it.second }
     if (words.isEmpty()) return null
     val chunks = mutableListOf<Pair<String, Long>>()
     var text = ""
@@ -311,6 +315,7 @@ private fun compactChunk(): Triple<String, Long, Long>? {
     if (text.isNotEmpty()) chunks += text to at
     val ci = chunks.indexOfLast { it.second <= pos }.coerceAtLeast(0)
     val cEnd = chunks.getOrNull(ci + 1)?.second ?: end
+    islandChunkWords = timedWords.filter { it.second >= chunks[ci].second && it.second < cEnd }
     return Triple(chunks[ci].first, chunks[ci].second, cEnd)
 }
 
@@ -485,7 +490,18 @@ private fun LyricIsland(
                 val right = words.drop(cut).joinToString(" ")
                 // Same size everywhere; the sung part fills in from left to right.
                 val chunk = state.chunk?.takeIf { it.first == text }
-                val pOf = { chunk?.let { ((islandClock() - it.second).toFloat() / (it.third - it.second).coerceAtLeast(1L)).coerceIn(0f, 1f) } ?: 1f }
+                val chunkWords = islandChunkWords
+                // Per word: finished words count fully, the sung word by how far into it the singer is.
+                val pOf = {
+                    if (chunk == null || chunkWords.isEmpty()) {
+                        1f
+                    } else {
+                        val t = islandClock()
+                        val total = chunkWords.sumOf { it.first.length + 1 }.coerceAtLeast(1)
+                        val done = chunkWords.sumOf { (w, s, e2) -> (w.length + 1) * ((t - s).toFloat() / (e2 - s).coerceAtLeast(1L)).coerceIn(0f, 1f).toDouble() }
+                        (done / total).toFloat()
+                    }
+                }
                 val leftFrac = if (left.isEmpty()) 0f else (left.length + 1f) / (text.length + 1f)
                 val leftP = { if (leftFrac <= 0f) 1f else (pOf() / leftFrac).coerceIn(0f, 1f) }
                 val rightP = { if (leftFrac >= 1f) 1f else ((pOf() - leftFrac) / (1f - leftFrac)).coerceIn(0f, 1f) }

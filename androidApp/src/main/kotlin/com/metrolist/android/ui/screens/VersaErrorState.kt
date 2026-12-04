@@ -64,7 +64,7 @@ fun VersaErrorState(
                     .background(Color(0xFF1C1A26)),
                 contentAlignment = Alignment.Center,
             ) { Icon(MetrolistIcons.Filled.Error, contentDescription = null, tint = Color(0xFFFF6F8A), modifier = Modifier.size(38.dp)) }
-            Text("Gagal memuat.", color = Color(0xFFF4F3EE), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text(com.metrolist.shared.ui.vt("Couldn't load.", "Gagal memuat."), color = Color(0xFFF4F3EE), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 message ?: com.metrolist.shared.ui.vt("Check your connection, then try again.", "Cek koneksi internet, lalu coba lagi."),
                 color = Color(0xFFF4F3EE).copy(alpha = 0.55f),

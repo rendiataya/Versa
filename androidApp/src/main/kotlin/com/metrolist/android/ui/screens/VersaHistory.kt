@@ -135,10 +135,10 @@ fun VersaHistoryContent(
                     Text(
                         buildAnnotatedString {
                             if (todayText != null) {
-                                append("Hari ini kamu mendengar ")
+                                append(com.metrolist.shared.ui.vt("Today you listened for ", "Hari ini kamu mendengar "))
                                 withStyle(SpanStyle(color = HLilac, fontWeight = FontWeight.Bold)) { append(todayText) }
                             } else {
-                                append("Belum ada lagu hari ini")
+                                append(com.metrolist.shared.ui.vt("No songs played today", "Belum ada lagu hari ini"))
                             }
                         },
                         color = HCream.copy(alpha = 0.55f),
@@ -146,7 +146,7 @@ fun VersaHistoryContent(
                         modifier = Modifier.padding(start = 22.dp, top = 4.dp),
                     )
                     Row(Modifier.padding(start = 22.dp, top = 14.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Semua", com.metrolist.shared.ui.vt("Today", "Hari ini"), com.metrolist.shared.ui.vt("This week", "Minggu ini")).forEachIndexed { i, label ->
+                        listOf(com.metrolist.shared.ui.vt("All", "Semua"), com.metrolist.shared.ui.vt("Today", "Hari ini"), com.metrolist.shared.ui.vt("This week", "Minggu ini")).forEachIndexed { i, label ->
                             val on = filter == i
                             VersaPressable(
                                 onClick = { filter = i },

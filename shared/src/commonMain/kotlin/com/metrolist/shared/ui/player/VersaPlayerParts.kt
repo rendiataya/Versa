@@ -322,7 +322,7 @@ internal fun VersaNowPlaying(
                         )
                     }
                 } else {
-                    Text("DIPUTAR DARI", color = Cream.copy(alpha = 0.55f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text(com.metrolist.shared.ui.vt("PLAYING FROM", "DIPUTAR DARI"), color = Cream.copy(alpha = 0.55f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     val source = state.queueTitle?.takeIf { it.isNotBlank() } ?: com.metrolist.shared.ui.vt("Queue", "Antrian")
                     val count = if (state.queueSize > 0) " · ${state.queuePosition + 1} / ${state.queueSize}" else ""
                     Text("$source$count", color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -619,11 +619,11 @@ internal fun VersaUpNextBar(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("BERIKUTNYA", color = Cream.copy(alpha = 0.55f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text(com.metrolist.shared.ui.vt("UP NEXT", "BERIKUTNYA"), color = Cream.copy(alpha = 0.55f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Spacer(Modifier.weight(1f))
-            Text("Lirik", color = Cream.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onLyrics).padding(4.dp))
+            Text(com.metrolist.shared.ui.vt("Lyrics", "Lirik"), color = Cream.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onLyrics).padding(4.dp))
             Text("·", color = Cream.copy(alpha = 0.4f), fontSize = 12.sp)
-            Text("Antrian", color = Cream.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onQueue).padding(4.dp))
+            Text(com.metrolist.shared.ui.vt("Queue", "Antrian"), color = Cream.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onQueue).padding(4.dp))
         }
         if (next != null) {
             Row(Modifier.fillMaxWidth().clickable(onClick = onNext), verticalAlignment = Alignment.CenterVertically) {
@@ -636,7 +636,7 @@ internal fun VersaUpNextBar(
                 androidx.compose.material3.Icon(com.metrolist.shared.ui.icons.MetrolistIcons.Filled.SkipNext, contentDescription = null, tint = Cream.copy(alpha = 0.55f), modifier = Modifier.size(22.dp))
             }
         } else {
-            Text("Tidak ada lagu berikutnya", color = Cream.copy(alpha = 0.55f), fontSize = 13.sp)
+            Text(com.metrolist.shared.ui.vt("Nothing up next", "Tidak ada lagu berikutnya"), color = Cream.copy(alpha = 0.55f), fontSize = 13.sp)
         }
     }
 }

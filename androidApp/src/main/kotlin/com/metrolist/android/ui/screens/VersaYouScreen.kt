@@ -150,9 +150,9 @@ fun VersaYouScreen(
             val liked by com.metrolist.shared.state.SongLikeState.likedSongsFlow.collectAsState()
             val hours = monthMs / 3_600_000L
             Row(Modifier.padding(horizontal = 22.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("BULAN INI", if (hours > 0) "$hours jam" else "${monthMs / 60_000L} mnt", Modifier.weight(1f))
-                StatTile("DISUKAI", "${liked.size}", Modifier.weight(1f))
-                StatTile("ARTIS", "$artistCount", Modifier.weight(1f))
+                StatTile(com.metrolist.shared.ui.vt("THIS MONTH", "BULAN INI"), if (hours > 0) "$hours jam" else "${monthMs / 60_000L} mnt", Modifier.weight(1f))
+                StatTile(com.metrolist.shared.ui.vt("LIKED", "DISUKAI"), "${liked.size}", Modifier.weight(1f))
+                StatTile(com.metrolist.shared.ui.vt("ARTISTS", "ARTIS"), "$artistCount", Modifier.weight(1f))
             }
             Spacer(Modifier.height(14.dp))
             var showPulse by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -308,12 +308,12 @@ fun VersaSignInIntro(
                 Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Icon(MetrolistIconsBrand.Youtube, contentDescription = null, tint = Color(0xFFFF0033), modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Lanjut dengan YouTube Music", color = Color(0xFF08080A), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(com.metrolist.shared.ui.vt("Continue with YouTube Music", "Lanjut dengan YouTube Music"), color = Color(0xFF08080A), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
             Spacer(Modifier.height(14.dp))
             VersaPressable(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-                Text("Nanti saja", color = Cream.copy(alpha = 0.55f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(10.dp))
+                Text(com.metrolist.shared.ui.vt("Maybe later", "Nanti saja"), color = Cream.copy(alpha = 0.55f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(10.dp))
             }
             Spacer(Modifier.height(24.dp))
         }

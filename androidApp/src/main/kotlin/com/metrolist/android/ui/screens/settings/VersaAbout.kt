@@ -101,11 +101,11 @@ fun VersaAboutContent(
                     .background(Color.White.copy(alpha = 0.06f))
                     .border(tBorder, RoundedCornerShape(24.dp)),
             ) {
-                AboutRow("Dibuat dari Metrolist", com.metrolist.shared.ui.vt("Thanks to the Metrolist developers", "Terima kasih kepada pengembang Metrolist"), MetrolistIcons.Outlined.ChevronRight, onCredits)
+                AboutRow(com.metrolist.shared.ui.vt("Built on Metrolist", "Dibuat dari Metrolist"), com.metrolist.shared.ui.vt("Thanks to the Metrolist developers", "Terima kasih kepada pengembang Metrolist"), MetrolistIcons.Outlined.ChevronRight, onCredits)
                 AboutDivider()
-                AboutRow("Lisensi", "GPL-3.0", MetrolistIcons.Outlined.ChevronRight, onLicense)
+                AboutRow(com.metrolist.shared.ui.vt("License", "Lisensi"), "GPL-3.0", MetrolistIcons.Outlined.ChevronRight, onLicense)
                 AboutDivider()
-                AboutRow("Kode sumber", null, MetrolistIcons.Outlined.Link, onSource)
+                AboutRow(com.metrolist.shared.ui.vt("Source code", "Kode sumber"), null, MetrolistIcons.Outlined.Link, onSource)
             }
         }
     }

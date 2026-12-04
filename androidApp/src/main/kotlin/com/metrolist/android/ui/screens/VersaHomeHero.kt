@@ -155,7 +155,7 @@ fun LazyListScope.versaHomeShelves(
 
     // Your own top 5 from listening history.
     if (taste.mostPlayed.isNotEmpty()) {
-        vItem(key = "versa_mine_h") { SectionHeader("Paling sering kamu putar") }
+        vItem(key = "versa_mine_h") { SectionHeader(com.metrolist.shared.ui.vt("Your most played", "Paling sering kamu putar")) }
         taste.mostPlayed.take(5).forEachIndexed { index, song ->
             vItem(key = "versa_mine_${song.id}") { TopRow(index + 1, song, actions) }
         }
@@ -252,7 +252,7 @@ private fun VersaHero(
         }
     val day =
         remember {
-            val names = listOf("Minggu", com.metrolist.shared.ui.vt("Monday", "Senin"), com.metrolist.shared.ui.vt("Tuesday", "Selasa"), com.metrolist.shared.ui.vt("Wednesday", "Rabu"), com.metrolist.shared.ui.vt("Thursday", "Kamis"), com.metrolist.shared.ui.vt("Friday", "Jumat"), com.metrolist.shared.ui.vt("Saturday", "Sabtu"))
+            val names = listOf(com.metrolist.shared.ui.vt("Sunday", "Minggu"), com.metrolist.shared.ui.vt("Monday", "Senin"), com.metrolist.shared.ui.vt("Tuesday", "Selasa"), com.metrolist.shared.ui.vt("Wednesday", "Rabu"), com.metrolist.shared.ui.vt("Thursday", "Kamis"), com.metrolist.shared.ui.vt("Friday", "Jumat"), com.metrolist.shared.ui.vt("Saturday", "Sabtu"))
             val c = Calendar.getInstance()
             "%s · %02d:%02d".format(names[c.get(Calendar.DAY_OF_WEEK) - 1], c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
         }
@@ -392,9 +392,9 @@ private fun Spotlight(
                 Waveform()
                 Spacer(Modifier.weight(1f))
                 if (album is AlbumItem) {
-                    Pill("Putar album", filled = true) { actions.onPlayAlbum(album) }
+                    Pill(com.metrolist.shared.ui.vt("Play album", "Putar album"), filled = true) { actions.onPlayAlbum(album) }
                 } else {
-                    Pill("Buka", filled = true) { actions.onItemClick(album) }
+                    Pill(com.metrolist.shared.ui.vt("Open", "Buka"), filled = true) { actions.onItemClick(album) }
                 }
             }
         }
@@ -460,7 +460,7 @@ private fun Bento(
                         .padding(16.dp),
                 ) {
                     androidx.compose.material3.Icon(com.metrolist.shared.ui.icons.MetrolistIcons.Filled.Favorite, contentDescription = null, tint = Color(0xFFFF6F8A), modifier = Modifier.align(Alignment.TopStart).size(18.dp))
-                    Text("Disukai", color = Cream, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.BottomStart))
+                    Text(com.metrolist.shared.ui.vt("Liked", "Disukai"), color = Cream, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.BottomStart))
                 }
             }
             listOfNotNull(second, third).forEachIndexed { index, item ->

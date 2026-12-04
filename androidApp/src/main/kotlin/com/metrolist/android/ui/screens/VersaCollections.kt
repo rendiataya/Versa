@@ -230,7 +230,7 @@ fun VersaAlbumContent(
                                     Row(Modifier.padding(horizontal = 22.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF08080A), modifier = Modifier.size(20.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Putar", color = Color(0xFF08080A), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(com.metrolist.shared.ui.vt("Play", "Putar"), color = Color(0xFF08080A), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                     }
                                 }
                                 VersaPressable(
@@ -241,7 +241,7 @@ fun VersaAlbumContent(
                                     Row(Modifier.padding(horizontal = 18.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(MetrolistIcons.Filled.Shuffle, contentDescription = null, tint = Cream, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Acak", color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                        Text(com.metrolist.shared.ui.vt("Shuffle", "Acak"), color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
