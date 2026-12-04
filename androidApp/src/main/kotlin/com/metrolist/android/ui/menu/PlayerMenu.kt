@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,18 +26,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,12 +44,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -64,6 +58,7 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.launchSystemEqualizer
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
+import com.metrolist.android.ui.screens.VersaGlassCircle
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
@@ -94,7 +89,6 @@ import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
-import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -102,17 +96,18 @@ import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
-import com.metrolist.shared.ui.components.PlayerMenuActionGroup
-import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
+import com.metrolist.shared.ui.menu.VersaGlassCard
+import com.metrolist.shared.ui.menu.VersaMenuCaption
+import com.metrolist.shared.ui.menu.VersaMenuHeader
+import com.metrolist.shared.ui.menu.VersaMenuQuickActions
+import com.metrolist.shared.ui.menu.VersaMenuSection
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
-import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
 import com.metrolist.shared.ui.menu.blockArtistMenuAction
 import com.metrolist.shared.ui.menu.dislikeMenuAction
@@ -126,6 +121,7 @@ import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.vt
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.Dispatchers
@@ -282,99 +278,40 @@ fun PlayerMenu(
                         )
                     } else {
                         LazyColumn(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding =
                                 PaddingValues(
                                     bottom = 8.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
                                 ),
                         ) {
                             item {
-                                ExpressiveMediaMenuHeader(
+                                VersaMenuHeader(
                                     title = songTitle,
                                     subtitle = artistName,
+                                    eyebrow = vt("Now playing", "Sedang diputar"),
                                     thumbnail = thumbnail,
-                                    thumbnailAspectRatio = currentSong?.toSongItem()?.previewAspectRatio ?: 1f,
-                                    subtitleLinks =
-                                        artistLinksText(currentSong?.artists.orEmpty()) {
-                                            onNavigateToArtist(it)
-                                            onDismiss()
-                                        },
+                                    headerActions =
+                                        listOf(
+                                            PlayerMenuAction(
+                                                icon =
+                                                    if (uiState.isLiked) {
+                                                        MetrolistIcons.Filled.Favorite
+                                                    } else {
+                                                        MetrolistIcons.Outlined.FavoriteBorder
+                                                    },
+                                                title = vt("Like", "Suka"),
+                                                selected = uiState.isLiked,
+                                                onClick = playerViewModel::toggleLike,
+                                            ),
+                                        ),
                                 )
                             }
 
-                            if (extraActions.isNotEmpty()) {
-                                item { PlayerMenuActionGroup(actions = extraActions) }
-                            }
+                            item { VersaMenuCaption(vt("Quick actions", "Aksi cepat")) }
 
                             item {
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(28.dp),
-                                    colors =
-                                        CardDefaults.cardColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        ),
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(20.dp),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    ) {
-                                        Text(
-                                            text = stringResource(Res.string.volume),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            val percentSymbol = stringResource(Res.string.percent_symbol)
-                                            val volumeLabelStyle =
-                                                MaterialTheme.typography.labelLarge.copy(
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontFeatureSettings = "tnum",
-                                                )
-                                            val textMeasurer = rememberTextMeasurer()
-                                            val volumeLabelWidth =
-                                                with(LocalDensity.current) {
-                                                    textMeasurer
-                                                        .measure(100.toString() + percentSymbol, volumeLabelStyle)
-                                                        .size.width
-                                                        .toDp()
-                                                }
-                                            val sliderState = rememberSliderState(value = volume)
-                                            sliderState.value = volume
-                                            Slider(
-                                                state = sliderState,
-                                                onValueChange = onVolumeChange,
-                                                modifier = Modifier.weight(1f),
-                                                colors =
-                                                    SliderDefaults.colors(
-                                                        thumbColor = MaterialTheme.colorScheme.primary,
-                                                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                                                        inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                                    ),
-                                            )
-
-                                            Text(
-                                                text = (volume.coerceIn(0f, 1f) * 100).roundToInt().toString() + percentSymbol,
-                                                modifier = Modifier.width(volumeLabelWidth),
-                                                style = volumeLabelStyle,
-                                                textAlign = TextAlign.End,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            item {
-                                PlayerMenuPrimaryActions(
+                                VersaMenuQuickActions(
                                     actions =
                                         songPrimaryActions(
                                             onDismiss = onDismiss,
@@ -392,9 +329,52 @@ fun PlayerMenu(
                                 )
                             }
 
+                            item {
+                                VersaGlassCard {
+                                    Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = stringResource(Res.string.volume).uppercase(),
+                                                color = Color(0xFFF4F3EE).copy(alpha = 0.5f),
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                letterSpacing = 1.7.sp,
+                                            )
+                                            Spacer(Modifier.weight(1f))
+                                            Text(
+                                                text = (volume.coerceIn(0f, 1f) * 100).roundToInt().toString() + stringResource(Res.string.percent_symbol),
+                                                color = Color(0xFFC9B8FF),
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
+                                        Spacer(Modifier.height(2.dp))
+                                        val sliderState = rememberSliderState(value = volume)
+                                        sliderState.value = volume
+                                        Slider(
+                                            state = sliderState,
+                                            onValueChange = onVolumeChange,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            colors =
+                                                SliderDefaults.colors(
+                                                    thumbColor = Color(0xFFF4F3EE),
+                                                    activeTrackColor = Color(0xFFC9B8FF),
+                                                    inactiveTrackColor = Color.White.copy(alpha = 0.14f),
+                                                    activeTickColor = Color.Transparent,
+                                                    inactiveTickColor = Color.Transparent,
+                                                ),
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (extraActions.isNotEmpty()) {
+                                item { VersaMenuSection(actions = extraActions, caption = vt("More", "Lainnya")) }
+                            }
+
                             if (isGuest) {
                                 item {
-                                    PlayerMenuActionGroup(
+                                    VersaMenuSection(
                                         actions =
                                             listOf(
                                                 suggestToHostMenuAction(onDismiss) {
@@ -407,11 +387,12 @@ fun PlayerMenu(
                             }
 
                             deleteUploadAction?.let { action ->
-                                item { PlayerMenuActionGroup(actions = listOf(action)) }
+                                item { VersaMenuSection(actions = listOf(action)) }
                             }
 
                             item {
-                                PlayerMenuActionGroup(
+                                VersaMenuSection(
+                                    caption = vt("About this song", "Tentang lagu ini"),
                                     actions =
                                         buildList {
                                             artistAction?.let(::add)
@@ -433,7 +414,8 @@ fun PlayerMenu(
 
                             if (uiState.isVideoModeActive && !isInListenTogetherRoom) {
                                 item {
-                                    PlayerMenuActionGroup(
+                                    VersaMenuSection(
+                                        caption = vt("Video", "Video"),
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
@@ -448,7 +430,8 @@ fun PlayerMenu(
                             }
 
                             item {
-                                PlayerMenuActionGroup(
+                                VersaMenuSection(
+                                    caption = vt("Song options", "Opsi lagu"),
                                     actions =
                                         buildList {
                                             add(
@@ -540,7 +523,8 @@ fun PlayerMenu(
 
                             if (Settings.shared.listenTogetherEnabled) {
                                 item {
-                                    PlayerMenuActionGroup(
+                                    VersaMenuSection(
+                                        caption = vt("Together", "Bersama"),
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
@@ -557,7 +541,8 @@ fun PlayerMenu(
                             }
 
                             item {
-                                PlayerMenuActionGroup(
+                                VersaMenuSection(
+                                    caption = vt("Playback", "Pemutaran"),
                                     actions =
                                         listOfNotNull(
                                             equalizerMenuAction(onOpen = {
@@ -595,14 +580,28 @@ private fun PlaybackSpeedPage(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = stringResource(if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VersaGlassCircle(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), onBack)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    com.metrolist.shared.ui.vt("Playback", "Pemutaran").uppercase(),
+                    color = Color(0xFFF4F3EE).copy(alpha = 0.5f),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.7.sp,
+                )
+                Text(
+                    text = stringResource(if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch),
+                    color = Color(0xFFF4F3EE),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
+        }
 
         TempoPitchControls(speed, pitch, onSpeedChange, onPitchChange, speedEnabled, varispeed, onDone = onBack)
     }
@@ -624,25 +623,26 @@ private fun VideoResolutionPage(
         }
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
+                VersaGlassCircle(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), onBack)
+                Spacer(Modifier.width(12.dp))
                 Text(
                     text = stringResource(Res.string.music_video_resolution),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 8.dp),
+                    color = Color(0xFFF4F3EE),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold,
                 )
             }
         }
         item {
-            PlayerMenuActionGroup(
+            VersaMenuSection(
                 actions =
                     selectableQualities.map { quality ->
                         PlayerMenuAction(

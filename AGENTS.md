@@ -159,7 +159,8 @@ $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
   Versa Prism EQ, Versa line icons app-wide, Home avatar sign-in sheet, Listen Together redesign,
   full Statistics, Integrations hub, lyric provider picker in the player (Lyrics sources page
   removed from Settings and Profile), CJK/Thai per-character karaoke, word-timed Lyric Orbit fill,
-  import card redesign, Pulse 7-day window, cover saving fix, leftover translations.
+  import card redesign, Pulse 7-day window, cover saving fix, leftover translations, player "⋯" menu
+  rebuilt in Versa glass style (cover header + like, quick-action tiles, glass volume card).
   → **Next step:** run a debug build to catch compile errors, then device-test.
 - The last successful debug build was before the Versa Prism change.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.

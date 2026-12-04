@@ -21,6 +21,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -724,6 +725,7 @@ fun VersaPressable(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     pressedScale: Float = 0.82f,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -738,7 +740,13 @@ fun VersaPressable(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            }.clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick),
+            }.combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
