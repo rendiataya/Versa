@@ -172,7 +172,9 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   mapped); Versa Prism from Profile now backs out to Profile. Vocal sync (experimental,
   Settings → Lyrics): `VersaVocalMeter` rates played PCM for singing voice (hooked in
   `AudioPlayoutTracker`), auto-corrects the lyric offset from vocal onsets and paces line-synced
-  fills by detected singing (`VersaVocal`, `rememberVocalPacedClock`).
+  fills by detected singing (`VersaVocal`, `rememberVocalPacedClock`). Duets: every lyric line is
+  placed by singer from the start (lead left, second right, group/both centred in a lilac+cyan blend,
+  `VersaVoice`).
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 

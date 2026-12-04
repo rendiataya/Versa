@@ -498,7 +498,7 @@ private fun PlayerBody(
             if (visible.isNotEmpty()) {
                 val index = versaLyricIndex(state.lyrics, lyricPosition)
                 val currentPos = visible.indexOfFirst { it.index == index }
-                val firstAgent = remember(state.lyrics) { state.lyrics.firstOrNull { it.agent != null }?.agent }
+                val firstAgent = remember(state.lyrics) { state.lyrics.firstOrNull { it.agent != null && versaVoiceOf(it, null) != VersaVoice.BOTH }?.agent }
                 val listState = androidx.compose.foundation.lazy.rememberLazyListState()
                 LaunchedEffect(currentPos) { listState.versaScrollToLine(currentPos.coerceAtLeast(0), 0.32f) }
                 androidx.compose.foundation.lazy.LazyColumn(
@@ -529,14 +529,14 @@ private fun PlayerBody(
                             if (distance == 0) {
                                 if (versaInInterlude(state.lyrics, lyricPosition)) {
                                     Column {
-                                        VersaKaraokeLine(entry, versaLineEnd(state.lyrics, i), lyricPosition, 21.sp, secondVoice = entry.agent != null && entry.agent != firstAgent)
+                                        VersaKaraokeLine(entry, versaLineEnd(state.lyrics, i), lyricPosition, 21.sp, voice = versaVoiceOf(entry, firstAgent))
                                         VersaInterludeDots(dot = 8.dp, modifier = Modifier.padding(top = 10.dp))
                                     }
                                 } else {
-                                    VersaKaraokeLine(entry, versaLineEnd(state.lyrics, i), lyricPosition, 21.sp, secondVoice = entry.agent != null && entry.agent != firstAgent)
+                                    VersaKaraokeLine(entry, versaLineEnd(state.lyrics, i), lyricPosition, 21.sp, voice = versaVoiceOf(entry, firstAgent))
                                 }
                             } else {
-                                Text(entry.text, color = Cream, fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 4.dp))
+                                Text(entry.text, color = Cream, fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = versaVoiceOf(entry, firstAgent).textAlign, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
                             }
                         }
                     }
@@ -554,6 +554,7 @@ private fun LyricsMode(
     actions: VersaPlayerActions,
 ) {
     val visible = lyrics.withIndex().filter { it.value.text.isNotBlank() }
+    val firstAgent = remember(lyrics) { lyrics.firstOrNull { it.agent != null && versaVoiceOf(it, null) != VersaVoice.BOTH }?.agent }
     if (visible.isEmpty()) {
         Box(Modifier.fillMaxSize().clickable { actions.onLyricsMode(false) }) {
             Text(
@@ -595,9 +596,8 @@ private fun LyricsMode(
                     .clickable(interactionSource = null, indication = null) { actions.onSeek(entry.time) }, // Versa: no clip, so glow and pop are never cut
             ) {
                 if (distance == 0) {
-                    val firstAgent = lyrics.firstOrNull { it.agent != null }?.agent
                     Column {
-                        VersaKaraokeLine(entry, versaLineEnd(lyrics, visible[pos].index), lyricPosition, 30.sp, secondVoice = entry.agent != null && entry.agent != firstAgent)
+                        VersaKaraokeLine(entry, versaLineEnd(lyrics, visible[pos].index), lyricPosition, 30.sp, voice = versaVoiceOf(entry, firstAgent))
                         if (versaInInterlude(lyrics, lyricPosition)) VersaInterludeDots(modifier = Modifier.padding(top = 22.dp))
                     }
                 } else {
@@ -607,7 +607,7 @@ private fun LyricsMode(
                             2 -> 0.28f
                             else -> 0.2f
                         }
-                    Text(entry.text, color = Cream.copy(alpha = alpha), fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(entry.text, color = Cream.copy(alpha = alpha), fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, textAlign = versaVoiceOf(entry, firstAgent).textAlign, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -1123,14 +1123,15 @@ fun VersaKaraokeLine(
     size: TextUnit,
     modifier: Modifier = Modifier,
     secondVoice: Boolean = false,
+    voice: VersaVoice = if (secondVoice) VersaVoice.SECOND else VersaVoice.LEAD,
     restColor: Color = Cream.copy(alpha = 0.35f),
 ) {
     val baseClock = LocalVersaClock.current ?: { positionMs }
     // Versa: lines without provider word timings follow the detected singing, so music between
     // phrases pauses the fill instead of stretching it.
     val clock = if (entry.words.isNullOrEmpty()) rememberVocalPacedClock(entry, endMs, baseClock) else baseClock
-    val sungColor = if (secondVoice) Color(0xFF7FE3FF) else Glow
-    val glow = if (secondVoice) Color(0xB37FE3FF) else Color(0xB3AA8CFF)
+    val sungColor = voice.sung
+    val glow = voice.glow
     val words = remember(entry, endMs) { versaWordTimes(entry, endMs) }
     val scale = if (entry.isBackground) 0.8f else 1f
     val style =
@@ -1142,10 +1143,10 @@ fun VersaKaraokeLine(
     androidx.compose.foundation.layout.FlowRow(
         modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement =
-            if (secondVoice) {
-                Arrangement.spacedBy(0.dp, Alignment.End) // units carry their own spaces
-            } else {
-                Arrangement.spacedBy(0.dp)
+            when (voice) {
+                VersaVoice.SECOND -> Arrangement.spacedBy(0.dp, Alignment.End) // units carry their own spaces
+                VersaVoice.BOTH -> Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally)
+                VersaVoice.LEAD -> Arrangement.spacedBy(0.dp)
             },
     ) {
         words.forEach { (w, s, e) ->
@@ -1163,7 +1164,7 @@ fun VersaKaraokeLine(
                         val enter = ((t - s) / 450f).coerceIn(0f, 1f).let { 1f - (1f - it) * (1f - it) * (1f - it) }
                         val sing = (((t - s) / 250f).coerceIn(0f, 1f) * ((e - t) / 250f).coerceIn(0f, 1f))
                         val off = (1f - enter) * 5.dp.toPx() * if (t >= s - 600) 1f else 1f
-                        if (secondVoice) translationX = off else translationY = off
+                        if (voice == VersaVoice.SECOND) translationX = off else translationY = off
                         val sc = 1f + 0.03f * sing
                         scaleX = sc
                         scaleY = sc
@@ -1171,6 +1172,36 @@ fun VersaKaraokeLine(
             )
         }
     }
+}
+
+/**
+ * Who sings a line. Lead sits left, the second singer right, and lines sung together (a "group"
+ * agent) sit in the centre in a blend of both singers' colours (lilac + cyan).
+ */
+enum class VersaVoice(
+    val sung: Color,
+    val glow: Color,
+    val textAlign: TextAlign,
+) {
+    LEAD(Color(0xFFE6DEFF), Color(0xB3AA8CFF), TextAlign.Start),
+    SECOND(Color(0xFF7FE3FF), Color(0xB37FE3FF), TextAlign.End),
+    BOTH(
+        androidx.compose.ui.graphics.lerp(Color(0xFFE6DEFF), Color(0xFF7FE3FF), 0.5f),
+        androidx.compose.ui.graphics.lerp(Color(0xB3AA8CFF), Color(0xB37FE3FF), 0.5f),
+        TextAlign.Center,
+    ),
+}
+
+/** Voice of [entry]; [firstAgent] is the song's first singer (the lead). */
+fun versaVoiceOf(
+    entry: LyricsEntry,
+    firstAgent: String?,
+): VersaVoice {
+    val agent = entry.agent ?: return VersaVoice.LEAD
+    // Group agents ("v1001", "v1002"…) mean several singers at once.
+    val number = agent.removePrefix("v").toIntOrNull()
+    if (number != null && number in 1000..1999) return VersaVoice.BOTH
+    return if (agent == firstAgent) VersaVoice.LEAD else VersaVoice.SECOND
 }
 
 /**
