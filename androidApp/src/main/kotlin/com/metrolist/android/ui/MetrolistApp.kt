@@ -990,7 +990,16 @@ fun MetrolistApp(
                             hasPendingUpdate = hasPendingUpdate,
                         )
                     }
-                    if (showAccountMenu) {
+                    // Versa: signed out → the Versa sign-in sheet instead of the account menu.
+                    if (showAccountMenu && accountName.isBlank()) {
+                        com.metrolist.android.ui.screens.VersaSignInSheet(
+                            onSignIn = {
+                                showAccountMenu = false
+                                navigator.navigate(Screen.Login)
+                            },
+                            onDismiss = { showAccountMenu = false },
+                        )
+                    } else if (showAccountMenu) {
                         AccountMenu(
                             onClose = { showAccountMenu = false },
                             onNavigateToLogin = { navigator.navigate(Screen.Login) },
