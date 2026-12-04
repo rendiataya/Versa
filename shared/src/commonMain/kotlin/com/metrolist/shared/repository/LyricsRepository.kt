@@ -1164,6 +1164,8 @@ class LyricsRepository(
                 }
         }
 
+        // Versa: kana readings above kanji are always on for Japanese lyrics.
+        enriched = com.metrolist.shared.api.lyrics.romanizer.VersaFurigana.annotate(enriched)
         if (enriched.none { !it.romanizedText.isNullOrBlank() }) return enriched
         return withContext(Dispatchers.Default) { enriched.map { it.withAlignedRomanizedWords() } }
     }

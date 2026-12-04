@@ -34,6 +34,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.rememberSliderState
+import com.metrolist.shared.ui.components.VersaSlider
+import com.metrolist.shared.ui.menu.VersaMenuCircleActions
+import com.metrolist.shared.ui.menu.VersaMenuSection
+import com.metrolist.shared.ui.vt
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.TextFieldValue
@@ -100,6 +117,8 @@ fun LyricsMenu(
     onManualAiTranslationChange: (Boolean) -> Unit = {},
     onLyricsChanged: (() -> Unit)? = null,
     onNewAiTranslation: () -> Unit = {},
+    onLyricsOffsetChange: ((Int) -> Unit)? = null,
+    onRefreshExtras: () -> Unit = {},
 ) {
     val clipboard = LocalClipboard.current
     val context = LocalContext.current
@@ -159,77 +178,156 @@ fun LyricsMenu(
         )
     }
 
-    val menuCardColors =
-        CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
+    // ---- Versa design A: "Lyrics. your way." ----------------------------------------------
+    var showTranslation by remember { mutableStateOf(Settings.shared.lyricsShowTranslations) }
+    var romanize by remember { mutableStateOf(toggleChecked) }
+    var vocalSync by remember { mutableStateOf(Settings.shared.versaVocalSync) }
+    var offset by remember(lyricsOffsetMs) { mutableStateOf(lyricsOffsetMs.toFloat()) }
 
     AdaptiveModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = ComponentShapes.BottomSheetShape,
     ) {
         LazyColumn(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding =
                 PaddingValues(
-                    bottom = 8.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
+                    bottom = 12.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
                 ),
         ) {
             item {
-                ExpressiveMediaMenuHeader(
-                    title = songTitle,
-                    subtitle = artistName,
-                    thumbnail = artworkUrl,
-                    modifier = Modifier.padding(top = 12.dp),
+                Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 10.dp)) {
+                    Text(
+                        buildAnnotatedString {
+                            append(vt("Lyrics. ", "Lirik. "))
+                            withStyle(SpanStyle(color = Color(0xFFC9B8FF), fontStyle = FontStyle.Italic)) {
+                                append(vt("your way.", "gayamu."))
+                            }
+                        },
+                        color = Color(0xFFF4F3EE),
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                    Text(
+                        "$songTitle · $artistName",
+                        color = Color(0xFFF4F3EE).copy(alpha = 0.55f),
+                        fontSize = 12.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            item {
+                VersaMenuCircleActions(
+                    listOfNotNull(
+                        onLoadProviderResults?.let {
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Search,
+                                title = stringResource(Res.string.sources),
+                                onClick = { showSearchDialog = true },
+                            )
+                        },
+                        onRefetchLyrics?.let { refetch ->
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Replay,
+                                title = stringResource(Res.string.refetch),
+                                onClick = {
+                                    refetch(searchTitle, searchArtist)
+                                    onDismiss()
+                                },
+                            )
+                        },
+                        onLyricsChanged?.let {
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Edit,
+                                title = stringResource(Res.string.edit),
+                                onClick = {
+                                    editText = TextFieldValue(LyricsUtils.lyricsForEditing(rawLyrics, lyrics))
+                                    editorSong = songId to songTitle
+                                    showEditDialog = true
+                                },
+                            )
+                        },
+                        PlayerMenuAction(
+                            icon = MetrolistIcons.Outlined.ContentCopy,
+                            title = stringResource(Res.string.copy),
+                            onClick = {
+                                scope.launch {
+                                    clipboard.setText(LyricsUtils.toPlainText(lyrics))
+                                    Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        ),
+                    ),
+                    modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
 
             item {
-                PlayerMenuPrimaryActions(
+                VersaMenuSection(
+                    caption = vt("Display", "Tampilan"),
                     actions =
-                        listOfNotNull(
-                            onLyricsChanged?.let {
-                                PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Edit,
-                                    title = stringResource(Res.string.edit),
-                                    onClick = {
-                                        editText = TextFieldValue(LyricsUtils.lyricsForEditing(rawLyrics, lyrics))
-                                        editorSong = songId to songTitle
-                                        showEditDialog = true
-                                    },
-                                )
-                            },
-                            onRefetchLyrics?.let { refetch ->
-                                PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Cached,
-                                    title = stringResource(Res.string.refetch),
-                                    onClick = {
-                                        refetch(searchTitle, searchArtist)
-                                        onDismiss()
-                                    },
-                                )
-                            },
-                            onLoadProviderResults?.let {
-                                PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Search,
-                                    title = stringResource(Res.string.sources),
-                                    onClick = {
-                                        showSearchDialog = true
-                                    },
-                                )
-                            },
+                        listOf(
                             PlayerMenuAction(
-                                icon = MetrolistIcons.Outlined.ContentCopy,
-                                title = stringResource(Res.string.copy),
+                                icon = MetrolistIcons.Outlined.Translate,
+                                title = vt("Show translation", "Tampilkan terjemahan"),
+                                description = vt("Under each line", "Di bawah tiap baris"),
+                                selected = showTranslation,
                                 onClick = {
-                                    scope.launch {
-                                        clipboard.setText(LyricsUtils.toPlainText(lyrics))
-                                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                                    showTranslation = !showTranslation
+                                    Settings.shared.lyricsShowTranslations = showTranslation
+                                    if (showTranslation) {
+                                        // No translator set up yet: use the free Google Translate service.
+                                        val provider = Settings.shared.lyricsAiProvider
+                                        val keyless = provider == "Google Translate" || provider == "DeepL (keyless)"
+                                        if (!Settings.shared.lyricsAiTranslationEnabled ||
+                                            (!keyless && Settings.shared.lyricsAiApiKeyFor(provider).isBlank())
+                                        ) {
+                                            Settings.shared.lyricsAiProvider = "Google Translate"
+                                            Settings.shared.lyricsAiTranslationEnabled = true
+                                        }
+                                        if (lyrics.none { !it.translatedText.isNullOrBlank() }) {
+                                            manualAiTranslationChecked = true
+                                            onManualAiTranslationChange(true)
+                                        }
                                     }
+                                },
+                            ),
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Language,
+                                title =
+                                    if (romanizeAsMain) {
+                                        stringResource(Res.string.lyrics_romanization_show_original)
+                                    } else {
+                                        vt("Romanize", "Romanisasi")
+                                    },
+                                description = vt("Japanese, Korean, Chinese… in Latin letters", "Jepang, Korea, Mandarin… dalam huruf latin"),
+                                selected = romanize,
+                                onClick = {
+                                    romanize = !romanize
+                                    if (romanizeAsMain) {
+                                        Settings.shared.lyricsShowOriginalLyrics = romanize
+                                    } else {
+                                        Settings.shared.lyricsRomanizationEnabled = romanize
+                                    }
+                                    if (romanize) onRefreshExtras()
+                                },
+                            ),
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Replay,
+                                title = vt("Translate again", "Terjemahkan ulang"),
+                                description = vt("Fresh translation for this song", "Terjemahan baru untuk lagu ini"),
+                                onClick = {
+                                    if (!Settings.shared.lyricsAiTranslationEnabled) {
+                                        Settings.shared.lyricsAiProvider = "Google Translate"
+                                        Settings.shared.lyricsAiTranslationEnabled = true
+                                    }
+                                    showTranslation = true
+                                    Settings.shared.lyricsShowTranslations = true
+                                    onNewAiTranslation()
+                                    onDismiss()
                                 },
                             ),
                         ),
@@ -237,132 +335,51 @@ fun LyricsMenu(
             }
 
             item {
-                Material3MenuGroup(
-                    items =
-                        listOfNotNull(
-                            Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.ai_translation_for_track)) },
-                                cardColors = menuCardColors,
-                                icon = {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    if (Settings.shared.lyricsAiTranslationEnabled) {
-                                        manualAiTranslationChecked = !manualAiTranslationChecked
-                                        onManualAiTranslationChange(manualAiTranslationChecked)
+                VersaMenuSection(
+                    caption = vt("Timing", "Waktu"),
+                    header =
+                        onLyricsOffsetChange?.takeIf { lyrics.any { it.time > 0L } }?.let { change ->
+                            {
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            stringResource(Res.string.lyrics_offset),
+                                            color = Color(0xFFF4F3EE),
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        val v = offset.toInt()
+                                        Text(
+                                            (if (v > 0) "+" else "") + "$v ms",
+                                            color = Color(0xFFC9B8FF),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
                                     }
-                                },
-                                trailingContent = {
-                                    ExpressiveSwitch(
-                                        checked = manualAiTranslationChecked,
-                                        enabled = Settings.shared.lyricsAiTranslationEnabled,
-                                        onCheckedChange = {
-                                            manualAiTranslationChecked = it
-                                            onManualAiTranslationChange(it)
-                                        },
+                                    val sliderState = rememberSliderState(value = offset, steps = 79, valueRange = -2000f..2000f)
+                                    sliderState.value = offset
+                                    VersaSlider(
+                                        state = sliderState,
+                                        onValueChange = { offset = (it / 50f).roundToInt() * 50f },
+                                        onValueChangeFinished = { change(offset.toInt()) },
+                                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                                     )
+                                }
+                            }
+                        },
+                    actions =
+                        listOf(
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Rounded.Mic,
+                                title = vt("Vocal sync", "Sinkron vokal"),
+                                description = vt("Experimental: follows the singer", "Eksperimen: ikut suara penyanyi"),
+                                selected = vocalSync,
+                                onClick = {
+                                    vocalSync = !vocalSync
+                                    Settings.shared.versaVocalSync = vocalSync
                                 },
                             ),
-                            if (manualAiTranslationChecked) {
-                                Material3MenuItemData(
-                                    title = { Text(stringResource(Res.string.ai_translation_new_title)) },
-                                    description = { Text(stringResource(Res.string.ai_translation_new_desc)) },
-                                    cardColors = menuCardColors,
-                                    icon = {
-                                        Icon(
-                                            imageVector = MetrolistIcons.Outlined.Cached,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        onNewAiTranslation()
-                                    },
-                                )
-                            } else {
-                                null
-                            },
-                            if (lyrics.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() }) {
-                                Material3MenuItemData(
-                                    title = { Text(stringResource(Res.string.lyrics_show_translations)) },
-                                    cardColors = menuCardColors,
-                                    icon = {
-                                        Icon(
-                                            imageVector = MetrolistIcons.Outlined.Translate,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        Settings.shared.lyricsShowTranslations = !Settings.shared.lyricsShowTranslations
-                                    },
-                                    trailingContent = {
-                                        ExpressiveSwitch(
-                                            checked = Settings.shared.lyricsShowTranslations,
-                                            onCheckedChange = { Settings.shared.lyricsShowTranslations = it },
-                                        )
-                                    },
-                                )
-                            } else {
-                                null
-                            },
-                            Material3MenuItemData(
-                                title = {
-                                    Text(
-                                        stringResource(
-                                            if (romanizeAsMain) {
-                                                Res.string.lyrics_romanization_show_original
-                                            } else {
-                                                Res.string.lyrics_romanize_title
-                                            },
-                                        ),
-                                    )
-                                },
-                                cardColors = menuCardColors,
-                                icon = {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    if (romanizeAsMain) {
-                                        Settings.shared.lyricsShowOriginalLyrics = !toggleChecked
-                                    } else {
-                                        Settings.shared.lyricsRomanizationEnabled = !toggleChecked
-                                    }
-                                },
-                                trailingContent = {
-                                    ExpressiveSwitch(
-                                        checked = toggleChecked,
-                                        onCheckedChange = {
-                                            if (romanizeAsMain) {
-                                                Settings.shared.lyricsShowOriginalLyrics = it
-                                            } else {
-                                                Settings.shared.lyricsRomanizationEnabled = it
-                                            }
-                                        },
-                                    )
-                                },
-                            ),
-                            onShowLyricsOffset?.takeIf { lyrics.any { it.time > 0L } }?.let { showOffset ->
-                                Material3MenuItemData(
-                                    title = { Text(stringResource(Res.string.lyrics_offset)) },
-                                    description = { Text("${lyricsOffsetMs}ms") },
-                                    cardColors = menuCardColors,
-                                    icon = {
-                                        Icon(
-                                            imageVector = MetrolistIcons.Outlined.FastForward,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onClick = {
-                                        onDismiss()
-                                        showOffset()
-                                    },
-                                )
-                            },
                         ),
                 )
             }

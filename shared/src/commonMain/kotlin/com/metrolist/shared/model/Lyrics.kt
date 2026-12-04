@@ -13,6 +13,13 @@ data class WordTimestamp(
 )
 
 @Serializable
+data class VersaRuby(
+    val start: Int,
+    val end: Int,
+    val reading: String,
+)
+
+@Serializable
 data class LyricsEntry(
     val time: Long,
     val text: String,
@@ -28,6 +35,8 @@ data class LyricsEntry(
     val backgroundTranslatedText: String? = null,
     val translationLanguage: String? = null,
     val translationMode: String = "Literal",
+    // Versa: kana readings shown above kanji (char ranges of [text]).
+    val rubies: List<VersaRuby>? = null,
 ) : Comparable<LyricsEntry> {
     override fun compareTo(other: LyricsEntry): Int = (time - other.time).toInt()
 

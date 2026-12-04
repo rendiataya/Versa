@@ -1593,6 +1593,9 @@ class PlayerViewModel(
             }
     }
 
+    /** Versa: re-run romanization / translation after a lyrics display setting changed. */
+    fun refreshLyricsExtras() = setManualLyricsTranslation(_uiState.value.manualAiTranslationEnabled)
+
     fun setManualLyricsTranslation(enabled: Boolean) {
         val state = _uiState.value
         val songId = state.currentSong?.id ?: return

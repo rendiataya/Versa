@@ -442,6 +442,8 @@ class AndroidPlayerPlatform(
             onNewAiTranslation = {
                 viewModel.setManualLyricsTranslation(true)
             },
+            onLyricsOffsetChange = { ms -> currentSong?.let { song -> viewModel.setLyricsOffset(song.id, ms) } },
+            onRefreshExtras = { viewModel.refreshLyricsExtras() },
         )
     }
 

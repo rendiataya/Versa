@@ -536,7 +536,7 @@ private fun PlayerBody(
                                     VersaKaraokeLine(entry, versaLineEnd(state.lyrics, i), lyricPosition, 21.sp, voice = versaVoiceOf(entry, firstAgent))
                                 }
                             } else {
-                                Text(entry.text, color = Cream, fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = versaVoiceOf(entry, firstAgent).textAlign, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                                VersaStaticLyricLine(entry, 21.sp, 24.sp, Cream, versaVoiceOf(entry, firstAgent).textAlign, Modifier.padding(vertical = 4.dp))
                             }
                         }
                     }
@@ -607,7 +607,7 @@ private fun LyricsMode(
                             2 -> 0.28f
                             else -> 0.2f
                         }
-                    Text(entry.text, color = Cream.copy(alpha = alpha), fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, textAlign = versaVoiceOf(entry, firstAgent).textAlign, modifier = Modifier.fillMaxWidth())
+                    VersaStaticLyricLine(entry, 26.sp, 30.sp, Cream.copy(alpha = alpha), versaVoiceOf(entry, firstAgent).textAlign, extrasAlpha = (alpha + 0.2f).coerceAtMost(1f))
                 }
             }
         }
@@ -1140,16 +1140,29 @@ fun VersaKaraokeLine(
             lineHeight = size * scale * 1.15f,
             fontWeight = FontWeight.ExtraBold,
         )
+    // Versa: kanji runs carry a small kana reading above them (furigana).
+    val units = remember(entry, words) { versaRubyUnits(entry, words) }
+    val hasRuby = units.any { it.reading != null }
+    val rubyStyle = versaRubyStyle(size * scale)
+    Column(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
     androidx.compose.foundation.layout.FlowRow(
-        modifier.fillMaxWidth().padding(vertical = 4.dp),
+        Modifier.fillMaxWidth(),
         horizontalArrangement =
             when (voice) {
                 VersaVoice.SECOND -> Arrangement.spacedBy(0.dp, Alignment.End) // units carry their own spaces
                 VersaVoice.BOTH -> Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally)
                 VersaVoice.LEAD -> Arrangement.spacedBy(0.dp)
             },
+        verticalArrangement = Arrangement.Bottom,
     ) {
-        words.forEach { (w, s, e) ->
+        units.forEach { unit ->
+            val w = unit.text
+            val s = unit.start
+            val e = unit.end
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (hasRuby) {
+                Text(unit.reading ?: "", style = rubyStyle, color = voice.sung.copy(alpha = 0.75f), maxLines = 1, softWrap = false)
+            }
             VersaFillText(
                 text = w,
                 style = style,
@@ -1170,7 +1183,147 @@ fun VersaKaraokeLine(
                         scaleY = sc
                     },
             )
+            }
         }
+    }
+    VersaLyricExtras(entry, size * scale, voice.textAlign, 1f)
+    }
+}
+
+private fun versaRubyStyle(size: TextUnit) =
+    TextStyle(fontSize = size * 0.42f, lineHeight = size * 0.5f, fontWeight = FontWeight.Bold)
+
+/** A karaoke unit; kanji runs are merged into one unit so their reading sits above them. */
+class VersaRubyUnit(
+    val text: String,
+    val start: Long,
+    val end: Long,
+    val reading: String?,
+)
+
+fun versaRubyUnits(
+    entry: LyricsEntry,
+    words: List<Triple<String, Long, Long>>,
+): List<VersaRubyUnit> {
+    val rubies = entry.rubies
+    if (rubies.isNullOrEmpty()) return words.map { VersaRubyUnit(it.first, it.second, it.third, null) }
+    val out = mutableListOf<VersaRubyUnit>()
+    var cursor = 0
+    var i = 0
+    while (i < words.size) {
+        val (w, s, e) = words[i]
+        val at = entry.text.indexOf(w.trim(), cursor).takeIf { it >= 0 && w.isNotBlank() }
+        val ruby = at?.let { a -> rubies.firstOrNull { a >= it.start && a < it.end } }
+        if (at == null || ruby == null) {
+            if (at != null) cursor = at + w.trim().length
+            out += VersaRubyUnit(w, s, e, null)
+            i++
+            continue
+        }
+        // Merge the following units that still belong to this kanji run.
+        var text = w
+        var end = e
+        var j = i + 1
+        cursor = at + w.trim().length
+        while (j < words.size && cursor < ruby.end) {
+            val nw = words[j].first
+            val nAt = entry.text.indexOf(nw.trim(), cursor)
+            if (nAt < 0 || nAt >= ruby.end || nw.isBlank()) break
+            text += nw
+            end = words[j].third
+            cursor = nAt + nw.trim().length
+            j++
+        }
+        out += VersaRubyUnit(text, s, end, if (at == ruby.start) ruby.reading else null)
+        i = j
+    }
+    return out
+}
+
+/** Romanized line and translation, small, under the original lyric (when switched on). */
+@Composable
+fun VersaLyricExtras(
+    entry: LyricsEntry,
+    size: TextUnit,
+    align: TextAlign,
+    alpha: Float,
+) {
+    val settings = com.metrolist.shared.settings.Settings.shared
+    val roman = entry.romanizedText?.takeIf { settings.lyricsRomanizationEnabled && it.isNotBlank() && it.trim() != entry.text.trim() }
+    val translated = entry.translatedText?.takeIf { settings.lyricsShowTranslations && it.isNotBlank() && it.trim() != entry.text.trim() }
+    if (roman != null) {
+        Text(
+            roman,
+            color = Cream.copy(alpha = 0.6f * alpha),
+            fontSize = size * 0.42f,
+            lineHeight = size * 0.54f,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = align,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        )
+    }
+    if (translated != null) {
+        Text(
+            translated,
+            color = Color(0xFFC9B8FF).copy(alpha = 0.8f * alpha),
+            fontSize = size * 0.48f,
+            lineHeight = size * 0.6f,
+            fontWeight = FontWeight.SemiBold,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            textAlign = align,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        )
+    }
+}
+
+/** A lyric line that is not being sung: plain text, with furigana and extras when present. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun VersaStaticLyricLine(
+    entry: LyricsEntry,
+    size: TextUnit,
+    lineHeight: TextUnit,
+    color: Color,
+    align: TextAlign,
+    modifier: Modifier = Modifier,
+    extrasAlpha: Float = 1f,
+) {
+    Column(modifier.fillMaxWidth()) {
+        val rubies = entry.rubies
+        if (rubies.isNullOrEmpty()) {
+            Text(entry.text, color = color, fontSize = size, lineHeight = lineHeight, fontWeight = FontWeight.ExtraBold, textAlign = align, modifier = Modifier.fillMaxWidth())
+        } else {
+            // Split into plain pieces and kanji runs with their reading.
+            val pieces = mutableListOf<Pair<String, String?>>()
+            var at = 0
+            rubies.sortedBy { it.start }.forEach { r ->
+                if (r.start < at || r.end > entry.text.length) return@forEach
+                if (r.start > at) versaSplitPlain(entry.text.substring(at, r.start)).forEach { pieces += it to null }
+                pieces += entry.text.substring(r.start, r.end) to r.reading
+                at = r.end
+            }
+            if (at < entry.text.length) versaSplitPlain(entry.text.substring(at)).forEach { pieces += it to null }
+            val style = TextStyle(fontSize = size, lineHeight = lineHeight, fontWeight = FontWeight.ExtraBold)
+            val rubyStyle = versaRubyStyle(size)
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement =
+                    when (align) {
+                        TextAlign.End -> Arrangement.End
+                        TextAlign.Center -> Arrangement.Center
+                        else -> Arrangement.Start
+                    },
+                verticalArrangement = Arrangement.Bottom,
+            ) {
+                pieces.forEach { (t, reading) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(reading ?: "", style = rubyStyle, color = color, maxLines = 1, softWrap = false)
+                        Text(t, style = style, color = color, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+        }
+        VersaLyricExtras(entry, size, align, extrasAlpha)
     }
 }
 
@@ -1288,3 +1441,24 @@ fun Modifier.versaFadeEdges(): Modifier =
                 blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
             )
         }
+
+/** Plain text pieces for a flow layout: CJK characters one by one, other words with their space. */
+private fun versaSplitPlain(text: String): List<String> {
+    val out = mutableListOf<String>()
+    val buf = StringBuilder()
+    for (c in text) {
+        if (c.isVersaNoSpaceScript()) {
+            if (buf.isNotEmpty()) out += buf.toString()
+            buf.clear()
+            out += c.toString()
+        } else {
+            buf.append(c)
+            if (c == ' ') {
+                out += buf.toString()
+                buf.clear()
+            }
+        }
+    }
+    if (buf.isNotEmpty()) out += buf.toString()
+    return out
+}
