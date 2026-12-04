@@ -62,7 +62,24 @@ fun StatsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val playItem = rememberStatisticsPlaybackAction()
     val openItemMenu = rememberStatisticsItemMenu(uiState, viewModel)
-    StatisticsScreen(
+    // Versa: the full statistics page (summary, activity, when you listen, habits, tops).
+    VersaStatsContent(
+        state = uiState,
+        bottomInset = LocalMiniPlayerBottomInset.current,
+        onBack = onNavigateBack,
+        onShare = {
+            val minutes = uiState.totalTimeMs / 60_000
+            val top = uiState.topSongs.firstOrNull()?.let { " · #1 ${it.title} — ${it.artists}" }.orEmpty()
+            val text = "My Versa stats: ${minutes / 60}h ${minutes % 60}m · ${uiState.totalScrobbles} plays · ${uiState.artistCount} artists$top"
+            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+            context.startActivity(android.content.Intent.createChooser(intent, shareLabel).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        },
+        onPeriod = { viewModel.setPeriod(it) },
+        onPlaySong = { i -> uiState.topSongs.getOrNull(i)?.let { playItem(it.toStatisticsItem(i)) } },
+        onSongMenu = { i -> uiState.topSongs.getOrNull(i)?.let { openItemMenu(it.toStatisticsItem(i)) } },
+        onSeeAll = { detail -> onOpenDetail(detail.name, uiState.period.name, uiState.dateRange, uiState.mode) },
+    )
+    if (false) StatisticsScreen(
         exportLabel = shareLabel,
         onExport = { shareImage(context, it, shareLabel) },
         state =
