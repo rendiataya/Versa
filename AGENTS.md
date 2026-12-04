@@ -97,8 +97,10 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   Keystore: `C:\Users\Ren\versa-release.jks`, alias `versa`. Release APK is R8-minified (~16 MB).
 - Run builds in the background; a shared-module change takes ~15–20 min, androidApp-only ~6 min.
 - Only build Android. Building desktop + Android together runs out of memory.
-- `local.properties` holds `sdk.dir` (escaped Windows path). The SDK is visible to the assistant's
-  shell; the owner's own PowerShell may not see it, so the assistant usually runs builds.
+- `local.properties` holds `sdk.dir` (escaped Windows path). The SDK lives at
+  `C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk` (inside the
+  Claude app package cache — not the default `%LOCALAPPDATA%\Android\Sdk`). The owner's own
+  PowerShell may not see it, so the assistant usually runs builds.
 - **Publishing a release:** upload the signed APK to a GitHub release tagged `vX.Y.Z`, marked
   *latest*, not pre-release. Name the asset `Versa-vX.Y.Z.apk` and make the release-note download
   link match that exact name. The in-app updater reads `releases` of `rendiataya/Versa`, compares
