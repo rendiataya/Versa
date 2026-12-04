@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#08080A;color:#F4F3EE;font-family:'Plus Jakarta Sans',sans-serif;padding:40px;width:1300px;
+background-image:radial-gradient(600px 400px at 5% 0%,rgba(123,47,247,.28),transparent 70%),radial-gradient(500px 400px at 100% 30%,rgba(0,194,255,.14),transparent 70%)}
+h1{font-size:34px;font-weight:800;letter-spacing:-.02em}h1 i{color:#C9B8FF;font-weight:600}
+.lead{opacity:.55;font-size:13px;margin:6px 0 26px}
+.cap{font-size:10.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:rgba(244,243,238,.5);margin:26px 0 12px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+svg.f{fill:currentColor}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.09);border-top-color:rgba(255,255,255,.22)}
+.row{display:flex;gap:30px;align-items:flex-start}
+.nav{width:390px;height:76px;border-radius:38px;display:flex;justify-content:space-around;align-items:center;padding:0 14px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:rgba(244,243,238,.5)}
+.tab.on{color:#F4F3EE}.tab.on .pill{background:rgba(201,184,255,.16);color:#E6DEFF}
+.pill{width:58px;height:32px;border-radius:16px;display:grid;place-items:center}
+.card{border-radius:24px;padding:4px 12px;width:390px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 4px;font-size:14.5px;font-weight:600}
+.item .t{flex:1}.sub{display:block;font-size:11px;font-weight:500;opacity:.5}
+.ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.26);color:#E6DEFF;flex:none}
+.ic svg{width:19px;height:19px}
+.sep{height:1px;margin-left:56px;background:rgba(255,255,255,.06)}
+.chev{opacity:.4;width:16px!important}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;width:100%}
+.cell{border-radius:20px;padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:10.5px;font-weight:700;text-align:center;color:rgba(244,243,238,.8)}
+.cell .ic{width:46px;height:46px}.cell .ic svg{width:22px;height:22px}
+.note{font-size:12px;opacity:.55;line-height:1.5;max-width:420px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+<symbol id="library" viewBox="0 0 24 24"><path d="M5.5 4h1A1.5 1.5 0 0 1 8 5.5v13A1.5 1.5 0 0 1 6.5 20h-1A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM11.5 4h1A1.5 1.5 0 0 1 14 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 11.5 4zM15.7 5.9l2-.5a1.4 1.4 0 0 1 1.7 1l2.8 11.6a1.4 1.4 0 0 1-1 1.7l-2 .5a1.4 1.4 0 0 1-1.7-1L14.7 7.6a1.4 1.4 0 0 1 1-1.7z"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><path d="M16 8.5a4 4 0 1 1-8 0a4 4 0 1 1 8 0zM4.5 20a7.5 7.5 0 0 1 15 0z"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M4.2 12a7.8 7.8 0 1 0 2.3-5.5M4 4v3.8h3.8M12 8v4.3l2.9 1.9"/></symbol>
+<symbol id="stats" viewBox="0 0 24 24"><path d="M4 19.5h16M4 15l4.5-4.5 3.5 3 7-7M15 6.5h4v4"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="prism" viewBox="0 0 24 24"><path d="M12 4l7.5 13.5h-15zM3 11.5h6M15 14l6-2.5M15.5 16l5.5 1"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM12 11v5M12 8h.01"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+<symbol id="palette" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0 0 16c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.3-1.6-1.3-2.8 0-.9.7-1.5 1.6-1.5H16a4 4 0 0 0 4-4C20 6.9 16.4 4 12 4zM8 11.5h.01M10 8h.01M14.5 8h.01"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+<symbol id="headphones" viewBox="0 0 24 24"><path d="M4.5 16v-3.5a7.5 7.5 0 0 1 15 0V16M4.5 15h2a1.5 1.5 0 0 1 1.5 1.5v2A1.5 1.5 0 0 1 6.5 20h-.5a1.5 1.5 0 0 1-1.5-1.5zM19.5 15h-2a1.5 1.5 0 0 0-1.5 1.5v2a1.5 1.5 0 0 0 1.5 1.5h.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+<symbol id="lyrics" viewBox="0 0 24 24"><path d="M5 5.5h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-4 3v-3H5zM8.5 10h7M8.5 13.5h4.5"/></symbol>
+<symbol id="language" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM4 12h16M12 4c2.2 2.3 3.2 5 3.2 8s-1 5.7-3.2 8c-2.2-2.3-3.2-5-3.2-8s1-5.7 3.2-8z"/></symbol>
+<symbol id="translate" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.8 3.5-3 6-6.5 7.5M13 20l3.5-8 3.5 8M14.2 17.5h4.6"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3.8l7 2.7v5c0 4.4-3 7.6-7 8.9-4-1.3-7-4.5-7-8.9v-5zM9 12l2.2 2.2L15.2 10"/></symbol>
+<symbol id="storage" viewBox="0 0 24 24"><path d="M5 6.5c0-1.4 3.1-2.5 7-2.5s7 1.1 7 2.5-3.1 2.5-7 2.5-7-1.1-7-2.5zM5 6.5v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-11M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+<symbol id="backup" viewBox="0 0 24 24"><path d="M7.5 18.5H7a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 9a3.8 3.8 0 0 1 .5 7.5M12 20v-7M12 13l-3 3M12 13l3 3"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11M12 15l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="groups" viewBox="0 0 24 24"><path d="M12.5 8.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM3.5 19a6 6 0 0 1 12 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a6 6 0 0 1 3 5"/></symbol>
+<symbol id="account" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM14.8 10a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 1 1 5.6 0zM7 17.8a6.5 6.5 0 0 1 10 0"/></symbol>
+<symbol id="update" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9M18 3.8v3.6h-3.6M6 20.2v-3.6h3.6"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M4 7h11M19 7h1M4 17h3M11 17h9M19 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM11 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"/></symbol>
+<symbol id="speed" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M3.5 12S6.5 6 12 6s8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6zM14.5 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"/></symbol>
+<symbol id="eyeoff" viewBox="0 0 24 24"><path d="M9.9 6.3A8 8 0 0 1 12 6c5.5 0 8.5 6 8.5 6a14 14 0 0 1-2.3 3M6.4 7.5C4.5 9 3.5 12 3.5 12s3 6 8.5 6a7.8 7.8 0 0 0 3.7-.9M4.5 4.5l15 15M10.2 10.3a2.5 2.5 0 0 0 3.5 3.5"/></symbol>
+<symbol id="block" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM6.4 6.4l11.2 11.2"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><path d="M6 5h12a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 6 5zM4.5 16l4.5-4.5 4 4 2.5-2.5 4 4M16.5 9h.01"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM9 17.5V6l10-2v11M19 15a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0z"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v3.5H8M10.5 9.5v5l4-2.5z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><path d="M9 9h9a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 20H9a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 9 9zM15.5 9V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h1.5"/></symbol>
+<symbol id="warning" viewBox="0 0 24 24"><path d="M12 4.5l8.5 14.5h-17zM12 10v4M12 16.5h.01"/></symbol>
+<symbol id="tree" viewBox="0 0 24 24"><path d="M5 4.5h5v4H5zM14 10h5v4h-5zM14 16.5h5v4h-5zM7.5 8.5V18.5H14M7.5 12H14"/></symbol>
+<symbol id="addlink" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l1.5-1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1M18 3.5v5M15.5 6h5"/></symbol>
+<symbol id="discover" viewBox="0 0 24 24"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8zM18 16l.7 1.8 1.8.7-1.8.7L18 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="delete" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M7 7l.8 11.5A1.6 1.6 0 0 0 9.4 20h5.2a1.6 1.6 0 0 0 1.6-1.5L17 7M10.2 10.5v6M13.8 10.5v6"/></symbol>
+</defs></svg>
+
+<h1>Versa icons. <i>one line, everywhere.</i></h1>
+<div class="lead">Satu keluarga dengan menu titik tiga: garis 1.75, ujung bulat, warna glow lilac, wadah lingkaran kaca netral — tanpa background warna kontras.</div>
+
+<div class="row">
+<div>
+<div class="cap">1 · Navbar bawah</div>
+<div class="nav glass">
+<div class="tab on"><div class="pill"><svg class="i f"><use href="#home"/></svg></div>Home</div>
+<div class="tab"><div class="pill"><svg class="i"><use href="#library"/></svg></div>Library</div>
+<div class="tab"><div class="pill"><svg class="i"><use href="#person"/></svg></div>Profile</div>
+</div>
+<div class="note" style="margin-top:10px">Aktif = ikon terisi + pill lilac tipis. Tidak aktif = garis, cream 50%.</div>
+
+<div class="cap">2 · Menu Profile</div>
+<div class="card glass">
+<div class="item"><div class="ic"><svg class="i"><use href="#history"/></svg></div><span class="t">History<span class="sub">Songs you played recently</span></span><svg class="i chev"><use href="#chev"/></svg></div><div class="sep"></div>
+<div class="item"><div class="ic"><svg class="i"><use href="#stats"/></svg></div><span class="t">Statistics<span class="sub">Top songs &amp; artists</span></span><svg class="i chev"><use href="#chev"/></svg></div><div class="sep"></div>
+<div class="item"><div class="ic"><svg class="i"><use href="#link"/></svg></div><span class="t">Integrations<span class="sub">Discord, Last.fm, ListenBrainz</span></span><svg class="i chev"><use href="#chev"/></svg></div><div class="sep"></div>
+<div class="item"><div class="ic"><svg class="i"><use href="#prism"/></svg></div><span class="t">Versa Prism<span class="sub">Equalizer · shape your sound</span></span><svg class="i chev"><use href="#chev"/></svg></div>
+</div>
+<div class="card glass" style="margin-top:12px">
+<div class="item"><div class="ic"><svg class="i"><use href="#settings"/></svg></div><span class="t">Settings</span><svg class="i chev"><use href="#chev"/></svg></div><div class="sep"></div>
+<div class="item"><div class="ic"><svg class="i"><use href="#info"/></svg></div><span class="t">About Versa</span><svg class="i chev"><use href="#chev"/></svg></div>
+</div>
+</div>
+
+<div style="flex:1">
+<div class="cap">3 · Settings</div>
+<div class="grid">
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#palette"/></svg></div>Appearance</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#play"/></svg></div>Player</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#headphones"/></svg></div>Audio</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#lyrics"/></svg></div>Lyrics</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#language"/></svg></div>Language</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#translate"/></svg></div>Translate</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#discover"/></svg></div>Content</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#shield"/></svg></div>Privacy</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#storage"/></svg></div>Storage</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#backup"/></svg></div>Backup</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#download"/></svg></div>Downloads</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#groups"/></svg></div>Listen Together</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#account"/></svg></div>Account</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#link"/></svg></div>Integrations</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#update"/></svg></div>Updates</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#info"/></svg></div>About</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#tune"/></svg></div>Advanced</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#speed"/></svg></div>Speed</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#history"/></svg></div>History</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#eye"/></svg></div>Show</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#eyeoff"/></svg></div>Hide</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#block"/></svg></div>Blocked</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#image"/></svg></div>Image</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#note"/></svg></div>Music</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#replay"/></svg></div>Replay</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#copy"/></svg></div>Copy</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#addlink"/></svg></div>Add link</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#tree"/></svg></div>Structure</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#warning"/></svg></div>Warning</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#delete"/></svg></div>Delete</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#stats"/></svg></div>Stats</div>
+<div class="cell glass"><div class="ic"><svg class="i"><use href="#settings"/></svg></div>General</div>
+</div>
+<div class="cap">Contoh baris di halaman Settings</div>
+<div class="card glass" style="width:100%">
+<div class="item"><div class="ic"><svg class="i"><use href="#palette"/></svg></div><span class="t">Appearance<span class="sub">Theme, cover style, lyrics look</span></span><svg class="i chev"><use href="#chev"/></svg></div><div class="sep"></div>
+<div class="item"><div class="ic"><svg class="i"><use href="#headphones"/></svg></div><span class="t">Player &amp; audio<span class="sub">Quality, crossfade, normalization</span></span><svg class="i chev"><use href="#chev"/></svg></div><div class="sep"></div>
+<div class="item"><div class="ic"><svg class="i"><use href="#shield"/></svg></div><span class="t">Privacy<span class="sub">History, search, data</span></span><svg class="i chev"><use href="#chev"/></svg></div>
+</div>
+</div>
+</div>
+</body></html>
