@@ -1156,7 +1156,7 @@ fun MetrolistApp(
                     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
                     val hostView = LocalView.current
                     val keepScreenOn =
-                        (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
+                        isPlayerExpanded || // Versa: the player and lyrics always keep the screen on
                             (currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore) && activeImport?.isRunning == true)
                     DisposableEffect(hostView, keepScreenOn) {
                         hostView.keepScreenOn = keepScreenOn
