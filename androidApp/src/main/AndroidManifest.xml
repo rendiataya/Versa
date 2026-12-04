@@ -147,6 +147,17 @@
                 <data android:pathPrefix="/artist/" />
             </intent-filter>
 
+            <!-- Versa share links (GitHub Pages user site, verified via /.well-known/assetlinks.json) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="rendiataya.github.io" />
+                <data android:pathPrefix="/s" />
+                <data android:pathPrefix="/p" />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

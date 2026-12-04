@@ -10,7 +10,7 @@ data class VersaLyricShareRequest(
     val artwork: String?,
     val lines: List<String>,
 ) {
-    val link: String get() = "https://music.youtube.com/watch?v=$songId"
+    val link: String get() = VersaLinks.song(songId)
 }
 
 /** Versa lyric sharing: pick a connected block of lines in the lyrics, then share a 3:4 card. */

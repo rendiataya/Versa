@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "com.versa.music", "sha256_cert_fingerprints": ["7C:A3:D1:EF:3A:82:D4:13:8E:31:FD:DE:60:76:6A:FC:EF:06:B1:B4:29:4A:6E:6F:11:37:88:4C:1C:C3:7C:7E"] }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "com.versa.music.debug", "sha256_cert_fingerprints": ["DD:71:D5:6D:88:11:F2:9D:9B:C9:E5:43:9F:F4:A7:01:78:F9:E2:3C:A0:2F:1A:7B:91:8A:2B:5E:B6:9E:65:C2"] }
+  }
+]

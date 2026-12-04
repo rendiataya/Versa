@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versa</title><meta property="og:title" content="Listen on Versa"><meta property="og:site_name" content="Versa">
+<style>
+*{box-sizing:border-box;margin:0}body{min-height:100vh;background:#08080A;color:#F4F3EE;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;
+background-image:radial-gradient(circle at 20% 10%,rgba(123,47,247,.45),transparent 50%),radial-gradient(circle at 85% 90%,rgba(255,61,127,.3),transparent 50%)}
+.c{width:100%;max-width:380px;text-align:center}
+img{width:220px;height:220px;object-fit:cover;border-radius:28px;box-shadow:0 20px 60px rgba(123,47,247,.45);margin-bottom:26px;background:#1a1626}
+h1{font-size:30px;font-weight:800}h1 i{color:#C9B8FF}p{color:rgba(244,243,238,.6);margin:8px 0 26px;font-size:15px}
+a{display:block;height:52px;line-height:52px;border-radius:26px;font-weight:800;text-decoration:none;margin-top:12px;font-size:15px}
+.p{background:#F4F3EE;color:#0D0B14}.g{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#F4F3EE}
+</style></head><body><div class="c">
+<img id="art" alt=""><h1>Versa. <i>listen.</i></h1><p id="sub">Opening in Versa…</p>
+<a class="p" id="open">Open in Versa</a>
+<a class="g" href="https://github.com/rendiataya/Versa/releases/latest">Get Versa for Android</a>
+<a class="g" id="yt">Open in YouTube Music</a>
+</div><script>
+var q=new URLSearchParams(location.search),na=q.get('noapp');if(na){}kind=location.pathname.indexOf('/p')===0?'p':'s',id=kind==='s'?q.get('v'):q.get('list');
+var yt=kind==='s'?'https://music.youtube.com/watch?v='+id:'https://music.youtube.com/playlist?list='+id;
+document.getElementById('yt').href=yt;
+if(kind==='s'&&id)document.getElementById('art').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';else document.getElementById('art').style.display='none';
+if(kind==='p')document.getElementById('sub').textContent='A playlist shared from Versa';
+var intent='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.versa.music;S.browser_fallback_url='+encodeURIComponent(location.href+'&noapp=1')+';end';
+document.getElementById('open').href=/Android/i.test(navigator.userAgent)?intent:yt;
+if(/Android/i.test(navigator.userAgent)&&id&&!q.get('noapp'))setTimeout(function(){location.href=intent},300);
+</script></body></html>

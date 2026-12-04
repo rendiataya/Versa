@@ -6,7 +6,7 @@ object ShareUrls {
     fun song(
         videoId: String,
         startSeconds: Long? = null,
-    ): String = "$MUSIC_DOMAIN/watch?v=$videoId" + (startSeconds?.let { "&t=${it.coerceAtLeast(0)}s" } ?: "")
+    ): String = com.metrolist.shared.state.VersaLinks.song(videoId) + (startSeconds?.let { "&t=${it.coerceAtLeast(0)}" } ?: "") // Versa link
 
     fun party(
         roomCode: String,
@@ -18,7 +18,7 @@ object ShareUrls {
             "https://metrolist.cc/listen?code=$roomCode"
         }
 
-    fun playlist(playlistId: String): String = "$MUSIC_DOMAIN/playlist?list=${playlistId.removePrefix("VL")}"
+    fun playlist(playlistId: String): String = com.metrolist.shared.state.VersaLinks.playlist(playlistId.removePrefix("VL")) // Versa link
 
     fun album(albumId: String): String = "$MUSIC_DOMAIN/browse/$albumId"
 

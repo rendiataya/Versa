@@ -33,6 +33,9 @@ playlist imports and an in-app updater.
 - **Builds are slow (15–40 min) and the laptop has ~7 GB RAM.** Only build when the owner asks, or
   ask first ("Build sekarang?"). Never edit source files while a Gradle build is running — it has
   corrupted build caches before.
+- **Share links:** `VersaLinks` / `ShareUrls` give `https://rendiataya.github.io/s/?v=ID` and `/p/?list=ID`.
+  The site lives in `docs/site-github-io` (copy to the `rendiataya.github.io` repo root). The app opens
+  them (verified App Link, `versaLinkToYouTube` in MetrolistApp). New signing key = update assetlinks.json.
 - **Version:** do not bump `appVersion`/`versionCode` until the owner says the next release is
   ready. The next release is planned as one large update (not 1.0.1 yet).
 - **Designs first:** for new screens the usual flow is: make 3 options as an HTML mock → render a
@@ -183,7 +186,7 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   and the singing-paced fill; its left/right split is measured so no word is clipped away.
   Lyric share (design A "Aurora", 3:4): long-press a line in fullscreen lyrics or tap Share in the lyrics
   menu, pick one connected block (others dim), Share draws the card (`VersaLyricCard`, androidApp/share)
-  and opens the Android share sheet with image + YouTube Music link. Screen stays on in player/lyrics.
+  and opens the Android share sheet with image + Versa link. Screen stays on in player/lyrics.
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 

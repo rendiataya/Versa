@@ -2337,7 +2337,7 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
     val urls =
         when (action) {
             Intent.ACTION_VIEW, NfcAdapter.ACTION_NDEF_DISCOVERED -> {
-                listOfNotNull(dataString)
+                listOfNotNull(dataString?.let(::versaLinkToYouTube))
             }
 
             Intent.ACTION_SEND -> {
@@ -2925,3 +2925,18 @@ private fun NavigationContentProvider(
 }
 
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
+
+/**
+ * Versa share links (https://rendiataya.github.io/s/?v=ID, /p/?list=ID) point at the same
+ * YouTube Music items the app already knows how to open.
+ */
+internal fun versaLinkToYouTube(url: String): String {
+    val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return url
+    if (uri.host != com.metrolist.shared.state.VersaLinks.HOST) return url
+    val path = uri.path.orEmpty()
+    return when {
+        path.startsWith("/s") -> uri.getQueryParameter("v")?.let { "https://music.youtube.com/watch?v=$it" } ?: url
+        path.startsWith("/p") -> uri.getQueryParameter("list")?.let { "https://music.youtube.com/playlist?list=$it" } ?: url
+        else -> url
+    }
+}
