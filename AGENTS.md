@@ -105,7 +105,7 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   Claude app package cache — not the default `%LOCALAPPDATA%\Android\Sdk`). The owner's own
   PowerShell may not see it, so the assistant usually runs builds.
 - **Publishing a release:** upload the signed APK to a GitHub release tagged `vX.Y.Z`, marked
-  *latest*, not pre-release. Name the asset `Versa-vX.Y.Z.apk` and make the release-note download
+  *latest*, not pre-release. Name the asset `Versa-X.Y.Z.apk` (no "v": the 1.0.0 updater only finds that name) and make the release-note download
   link match that exact name. The in-app updater reads `releases` of `rendiataya/Versa`, compares
   the tag to `versionName`, downloads the `.apk` asset and prompts to install.
 - Git history: the original clone was shallow, so `main` on GitHub starts from one squashed
@@ -161,7 +161,7 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
 ## 7. Progress & status (keep this section updated)
 
 - **v1.0.0 released** on GitHub (signed release APK `Versa-v1.0.0.apk`).
-- **v2.0.0 released** on GitHub (latest, `Versa-v2.0.0.apk`, versionCode 2, same signing key). Notes: `docs/release/v2.0.0/NOTES.md`.
+- **v2.0.0 released** on GitHub (latest, `Versa-2.0.0.apk`, versionCode 2, same signing key). Notes: `docs/release/v2.0.0/NOTES.md`.
 - **Since v1.0.0 (all committed and pushed, NOT yet built or tested on a phone):**
   Versa Prism EQ, Versa line icons app-wide, Home avatar sign-in sheet, Listen Together redesign,
   full Statistics, Integrations hub, lyric provider picker in the player (Lyrics sources page

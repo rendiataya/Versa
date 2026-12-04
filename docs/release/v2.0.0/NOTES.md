@@ -4,7 +4,7 @@ The big one. Versa 2.0 rebuilds the lyrics, adds sharing, an equalizer, full sta
 
 ## Download
 
-**[Versa-v2.0.0.apk](https://github.com/rendiataya/Versa/releases/download/v2.0.0/Versa-v2.0.0.apk)** · Android 7.0+ · already on 1.0.0? The in-app updater offers it.
+**[Versa-2.0.0.apk](https://github.com/rendiataya/Versa/releases/download/v2.0.0/Versa-2.0.0.apk)** · Android 7.0+ · already on 1.0.0? The in-app updater offers it.
 
 ## Lyrics, rebuilt
 - **Perfect sync:** lyrics follow the real audio position every frame; KuGou word-timed lyrics (KRC) for Chinese and Japanese songs.
