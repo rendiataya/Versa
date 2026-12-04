@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,7 +48,16 @@ fun VersaSignInSheet(
     onDismiss: () -> Unit,
 ) {
     AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
+        VersaSignInContent(onSignIn = onSignIn, onDismiss = onDismiss)
+    }
+}
+
+@Composable
+private fun VersaSignInContent(
+    onSignIn: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
@@ -116,7 +126,12 @@ fun VersaSignInSheet(
                 )
             }
         }
-    }
+}
+
+@Preview(name = "Versa sign-in sheet", showBackground = true, backgroundColor = 0xFF08080A, widthDp = 412, heightDp = 620)
+@Composable
+private fun VersaSignInContentPreview() {
+    VersaSignInContent(onSignIn = {}, onDismiss = {})
 }
 
 @Composable

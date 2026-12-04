@@ -2,6 +2,10 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.combinedClickable
+import com.metrolist.shared.ui.components.images.AsyncImage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -328,7 +332,7 @@ fun ListenTogetherScreen(
     ListenTogetherEvents(manager, onEventMessage)
 
     if (isInRoom && roomState != null) {
-        ListenTogetherRoomScreen(
+        VersaLtRoom(
             manager = manager,
             roomState = roomState!!,
             role = role,
@@ -341,7 +345,7 @@ fun ListenTogetherScreen(
             bottomInset = bottomInset,
         )
     } else {
-        ListenTogetherCreateJoinScreen(
+        VersaLtLobby(
             username = username,
             roomCode = roomCode,
             initialJoinMode = !initialRoomCode.isNullOrBlank(),
@@ -2523,3 +2527,597 @@ private fun List<ListenTogetherLogEntry>.toShareText(): String =
 
 @Composable
 private fun serverName(server: ListenTogetherServer): String = server.name ?: stringResource(Res.string.listen_together_custom_server_name)
+
+// =============================================================================================
+// Versa Listen Together: lobby (design A) and room (design C). Same manager actions as before,
+// drawn in the Versa style: big titles, glass cards, lilac accents and Versa line icons.
+// =============================================================================================
+
+private val LtCream = Color(0xFFF4F3EE)
+private val LtLilac = Color(0xFFC9B8FF)
+private val LtBg = Color(0xFF08080A)
+private val LtAvatarColors =
+    listOf(
+        listOf(Color(0xFFFF5E3A), Color(0xFFFFD200)),
+        listOf(Color(0xFF7B2FF7), Color(0xFF00C2FF)),
+        listOf(Color(0xFF11998E), Color(0xFF38EF7D)),
+        listOf(Color(0xFFFF3D7F), Color(0xFF7B2FF7)),
+    )
+
+@Composable
+private fun VersaLtFrame(
+    caption: String,
+    glow: List<Color>,
+    onNavigateBack: (() -> Unit)?,
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(LtBg)
+            .background(Brush.radialGradient(listOf(glow[0], Color.Transparent), center = androidx.compose.ui.geometry.Offset(540f, 160f), radius = 1100f))
+            .background(Brush.radialGradient(listOf(glow[1], Color.Transparent), center = androidx.compose.ui.geometry.Offset(1080f, 1300f), radius = 900f)),
+    ) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onNavigateBack != null) {
+                    LtCircle(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), onNavigateBack)
+                } else {
+                    Spacer(Modifier.size(42.dp))
+                }
+                Text(
+                    caption.uppercase(),
+                    color = LtCream.copy(alpha = 0.55f),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.8.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                if (action != null) action() else Spacer(Modifier.size(42.dp))
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun LtCircle(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.08f))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, contentDescription = description, tint = LtCream, modifier = Modifier.size(19.dp)) }
+}
+
+@Composable
+private fun LtCap(text: String) {
+    Text(
+        text.uppercase(),
+        color = LtCream.copy(alpha = 0.5f),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.6.sp,
+        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+    )
+}
+
+@Composable
+private fun LtPrimaryButton(
+    text: String,
+    icon: ImageVector?,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(if (enabled) LtCream else LtCream.copy(alpha = 0.3f))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 15.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        icon?.let {
+            Icon(it, contentDescription = null, tint = LtBg, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(text, color = LtBg, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/** Design A: lobby with the big title, "Start a room" card and the 6-box code entry. */
+@Composable
+private fun VersaLtLobby(
+    username: String,
+    roomCode: String,
+    initialJoinMode: Boolean,
+    connectionState: ListenTogetherConnectionState,
+    joinRequestPending: Boolean,
+    joinRequestSubmitted: Boolean,
+    onCancelJoin: () -> Unit,
+    usernameError: String?,
+    roomCodeError: String?,
+    onUsernameChange: (String) -> Unit,
+    onRoomCodeChange: (String) -> Unit,
+    onCreateRoom: () -> Unit,
+    onJoinRoom: () -> Unit,
+    onNavigateBack: (() -> Unit)?,
+    onNavigateToSettings: () -> Unit,
+    bottomInset: Dp,
+    onDebugUpload: (() -> Unit)?,
+) {
+    val isConnecting =
+        connectionState == ListenTogetherConnectionState.CONNECTING ||
+            connectionState == ListenTogetherConnectionState.RECONNECTING
+    val enabled = !isConnecting && !joinRequestPending
+    var showUsernameDialog by remember { mutableStateOf(false) }
+    PopupVisibility(visible = showUsernameDialog) {
+        ListenTogetherTextDialog(
+            title = stringResource(Res.string.username),
+            label = stringResource(Res.string.username),
+            value = username,
+            confirmText = stringResource(Res.string.save),
+            onDismiss = { showUsernameDialog = false },
+            onConfirm = {
+                onUsernameChange(it)
+                showUsernameDialog = false
+            },
+        )
+    }
+    VersaLtFrame(
+        caption = stringResource(Res.string.listen_together),
+        glow = listOf(Color(0x8C7B2FF7), Color(0x33FF3D7F)),
+        onNavigateBack = onNavigateBack,
+        action = { LtCircle(MetrolistIcons.Outlined.Settings, stringResource(Res.string.settings), onNavigateToSettings) },
+    ) {
+        DragScrollableColumn(
+            modifier = Modifier.fillMaxSize().imePadding(),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 28.dp + bottomInset),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item {
+                Column(
+                    Modifier.pointerInput(onDebugUpload) {
+                        detectTapGestures(onDoubleTap = { onDebugUpload?.invoke() })
+                    },
+                ) {
+                    Text(
+                        com.metrolist.shared.ui.vt("Same song,", "Lagu sama,"),
+                        color = LtCream,
+                        fontSize = 40.sp,
+                        lineHeight = 42.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-1.5).sp,
+                    )
+                    Text(
+                        com.metrolist.shared.ui.vt("same second.", "detik yang sama."),
+                        color = LtLilac,
+                        fontSize = 40.sp,
+                        lineHeight = 42.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = FontStyle.Italic,
+                        letterSpacing = (-1.5).sp,
+                    )
+                    Text(
+                        com.metrolist.shared.ui.vt(
+                            "Start a room and listen in sync with friends, wherever they are.",
+                            "Buat room dan dengar bareng teman secara sinkron, di mana pun mereka.",
+                        ),
+                        color = LtCream.copy(alpha = 0.55f),
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+            }
+            item {
+                // Who you are in the room: tap to change.
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.06f))
+                        .border(1.dp, if (usernameError != null) Color(0xFFFF6F8A) else Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+                        .clickable { showUsernameDialog = true }
+                        .padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LtAvatar(username.ifBlank { "?" }, 0, 30.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        if (username.isBlank()) {
+                            com.metrolist.shared.ui.vt("Set your name", "Atur namamu")
+                        } else {
+                            com.metrolist.shared.ui.vt("Listening as ", "Dengar sebagai ") + username
+                        },
+                        color = LtCream,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                usernameError?.let { Text(it, color = Color(0xFFFF6F8A), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp, start = 8.dp)) }
+            }
+            item {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(Brush.linearGradient(listOf(Color(0x597B2FF7), Color(0x1F00C2FF))))
+                        .background(Color(0xE6181622).copy(alpha = 0.6f))
+                        .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(30.dp))
+                        .clickable(enabled = enabled, onClick = onCreateRoom)
+                        .padding(22.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(46.dp).clip(CircleShape).background(LtCream), contentAlignment = Alignment.Center) {
+                        Icon(MetrolistIcons.Filled.Add, contentDescription = null, tint = LtBg, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(com.metrolist.shared.ui.vt("Start a room", "Buat room"), color = LtCream, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            com.metrolist.shared.ui.vt("You pick the music, friends follow", "Kamu pilih lagunya, teman mengikuti"),
+                            color = LtCream.copy(alpha = 0.6f),
+                            fontSize = 13.sp,
+                        )
+                    }
+                    Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null, tint = LtCream.copy(alpha = 0.5f))
+                }
+            }
+            item { LtCap(com.metrolist.shared.ui.vt("Or join with a code", "Atau join pakai kode")) }
+            item {
+                // Six boxes over one hidden text field.
+                Box {
+                    BasicTextField(
+                        value = roomCode,
+                        onValueChange = onRoomCodeChange,
+                        singleLine = true,
+                        textStyle = TextStyle(color = Color.Transparent),
+                        cursorBrush = SolidColor(Color.Transparent),
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        repeat(ROOM_CODE_LENGTH) { i ->
+                            val ch = roomCode.getOrNull(i)
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .height(62.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(Color.White.copy(alpha = 0.06f))
+                                    .border(
+                                        1.dp,
+                                        when {
+                                            roomCodeError != null -> Color(0xFFFF6F8A)
+                                            i == roomCode.length -> LtLilac
+                                            else -> Color.White.copy(alpha = 0.12f)
+                                        },
+                                        RoundedCornerShape(18.dp),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(ch?.toString() ?: "·", color = if (ch != null) LtCream else LtCream.copy(alpha = 0.25f), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                    }
+                }
+                roomCodeError?.let { Text(it, color = Color(0xFFFF6F8A), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
+            }
+            item {
+                LtPrimaryButton(
+                    text = stringResource(Res.string.join_room),
+                    icon = MetrolistIcons.AutoMirrored.Filled.ArrowForward,
+                    enabled = enabled && roomCode.length == ROOM_CODE_LENGTH,
+                    onClick = onJoinRoom,
+                )
+            }
+            item { JoinStatusText(connectionState, joinRequestPending, joinRequestSubmitted) }
+            if (joinRequestPending) {
+                item {
+                    Text(
+                        stringResource(Res.string.cancel),
+                        color = LtCream,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).clickable(onClick = onCancelJoin).padding(12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LtAvatar(
+    name: String,
+    index: Int,
+    size: Dp,
+) {
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(LtAvatarColors[index.mod(LtAvatarColors.size)])),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(name.take(1).uppercase(), color = Color.White, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+private fun LtBars() {
+    Row(Modifier.size(width = 18.dp, height = 16.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
+        listOf(0.5f, 0.9f, 0.65f).forEach { h ->
+            Box(Modifier.width(4.dp).fillMaxHeight(h).clip(RoundedCornerShape(2.dp)).background(LtLilac))
+        }
+    }
+}
+
+/** Design C: live track card, people in the room, the room's up-next queue. */
+@Composable
+private fun VersaLtRoom(
+    manager: ListenTogetherManager,
+    roomState: RoomState,
+    role: ListenTogetherRoomRole,
+    connectionState: ListenTogetherConnectionState,
+    pendingJoinRequests: List<ListenTogetherJoinRequest>,
+    pendingSuggestions: List<ListenTogetherSuggestion>,
+    onNavigateBack: (() -> Unit)?,
+    onNavigateToSettings: () -> Unit,
+    onCopyText: (label: String, text: String) -> Unit,
+    bottomInset: Dp,
+) {
+    val isHost = listenTogetherControls(Settings.shared.listenTogetherEnabled, role, inRoom = true).canModerate
+    val authenticated by manager.roomAuthenticated.collectAsState()
+    val failedTrack by manager.failedRoomTrack.collectAsState()
+    val submittedSuggestions by manager.submittedSuggestions.collectAsState()
+    val currentUserId by manager.userId.collectAsState()
+    val copyLinkLabel = stringResource(Res.string.listen_together_copy_link)
+    val copyCodeLabel = stringResource(Res.string.listen_together_copy_code)
+    val hostLabel = stringResource(Res.string.listen_together_host)
+    val users = roomState.users.ifEmpty { listOf(UserInfo(roomState.hostId, hostLabel, true)) }
+    val live = connectionState != ListenTogetherConnectionState.ERROR && connectionState != ListenTogetherConnectionState.DISCONNECTED
+    val status =
+        when (connectionState) {
+            ListenTogetherConnectionState.CONNECTING -> stringResource(Res.string.scrobble_connecting)
+            ListenTogetherConnectionState.RECONNECTING -> stringResource(Res.string.listen_together_reconnecting)
+            ListenTogetherConnectionState.ERROR -> stringResource(Res.string.listen_together_error)
+            ListenTogetherConnectionState.DISCONNECTED -> stringResource(Res.string.listen_together_disconnected)
+            else -> stringResource(Res.string.listen_together_connected)
+        }
+    val shareLink = {
+        val link = manager.roomLink(useParty = false) ?: ShareUrls.party(roomState.roomCode, false)
+        onCopyText(copyLinkLabel, link)
+    }
+    VersaLtFrame(
+        caption = stringResource(Res.string.listen_together),
+        glow = listOf(Color(0x5900C2FF), Color(0x597B2FF7)),
+        onNavigateBack = onNavigateBack,
+        action = { LtCircle(MetrolistIcons.Outlined.Share, copyLinkLabel, shareLink) },
+    ) {
+        DragScrollableColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp + bottomInset),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            // Live track card.
+            item {
+                val track = roomState.currentTrack?.takeIf { it.id != failedTrack?.id }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(Color(0xD9181622))
+                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(30.dp))
+                        .padding(18.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(74.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Brush.linearGradient(listOf(Color(0xFFC33764), Color(0xFF1D2671)))),
+                        ) { track?.thumbnail?.let { AsyncImage(url = it, modifier = Modifier.fillMaxSize()) } }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                (if (live) "● LIVE · " else "○ ") + "ROOM ${roomState.roomCode}",
+                                color = if (live) Color(0xFF38EF7D) else LtCream.copy(alpha = 0.5f),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.4.sp,
+                            )
+                            Text(
+                                track?.title?.let { "$it." } ?: com.metrolist.shared.ui.vt("Nothing playing yet", "Belum ada lagu"),
+                                color = LtCream,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            track?.let { Text(it.artist, color = LtCream.copy(alpha = 0.55f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        }
+                    }
+                    track?.takeIf { it.duration > 0 }?.let {
+                        Box(
+                            Modifier.padding(top = 14.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f)),
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth((roomState.position.toFloat() / it.duration).coerceIn(0f, 1f))
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(LtCream),
+                            )
+                        }
+                    }
+                    // Invite code + copy.
+                    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(com.metrolist.shared.ui.vt("INVITE CODE", "KODE UNDANGAN"), color = LtCream.copy(alpha = 0.5f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                            Text(roomState.roomCode, color = LtCream, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                        }
+                        LtCircle(MetrolistIcons.Outlined.ContentCopy, copyCodeLabel) { onCopyText(copyCodeLabel, roomState.roomCode) }
+                    }
+                }
+            }
+            if (connectionState == ListenTogetherConnectionState.ERROR) {
+                item {
+                    Column {
+                        if (!isHost) Text(stringResource(Res.string.listen_together_connection_lost_guest), color = LtCream.copy(alpha = 0.7f), fontSize = 13.sp)
+                        LtPrimaryButton(stringResource(Res.string.retry), null, true, manager::retryConnection)
+                    }
+                }
+            }
+            failedTrack?.let { track ->
+                item {
+                    Column {
+                        Text(track.title, color = LtCream, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.listen_together_track_load_failed), color = LtCream.copy(alpha = 0.6f), fontSize = 13.sp)
+                        LtPrimaryButton(stringResource(Res.string.retry), null, authenticated, manager::retryRoomTrack)
+                    }
+                }
+            }
+            // People.
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LtCap(com.metrolist.shared.ui.vt("In the room · ", "Di room · ") + users.size)
+                    Spacer(Modifier.weight(1f))
+                    Text(status, color = LtCream.copy(alpha = 0.45f), fontSize = 11.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+            }
+            items(users, key = { it.userId }) { user ->
+                val index = users.indexOf(user)
+                val me = user.userId == currentUserId
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .combinedClickable(onClick = {}, onLongClick = { if (isHost && !me && !user.isHost) menu = true })
+                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LtAvatar(user.username, index, 44.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                user.username + if (me) com.metrolist.shared.ui.vt(" (you)", " (kamu)") else "",
+                                color = LtCream,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                when {
+                                    user.isHost -> hostLabel
+                                    !user.isConnected -> com.metrolist.shared.ui.vt("Reconnecting…", "Menyambung ulang…")
+                                    else -> com.metrolist.shared.ui.vt("Listening", "Mendengarkan")
+                                },
+                                color = LtCream.copy(alpha = 0.5f),
+                                fontSize = 12.sp,
+                            )
+                        }
+                        if (user.isHost || user.userId == roomState.hostId) {
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50)).background(Color(0x26FFD200)).padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("♛ ", color = Color(0xFFFFD200), fontSize = 11.sp)
+                                Text("HOST", color = Color(0xFFFFD200), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                        } else if (user.isConnected && roomState.isPlaying) {
+                            LtBars()
+                        }
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(Res.string.kick_user)) }, onClick = {
+                            menu = false
+                            manager.kickUser(user.userId)
+                        })
+                        DropdownMenuItem(text = { Text(stringResource(Res.string.block)) }, onClick = {
+                            menu = false
+                            manager.blockUser(user.userId)
+                        })
+                    }
+                }
+            }
+            if (isHost && pendingJoinRequests.isNotEmpty()) {
+                item { LtCap(stringResource(Res.string.listen_together_pending_users)) }
+                items(pendingJoinRequests, key = { "join_" + it.userId }) { request ->
+                    PendingJoinRequestRow(
+                        request = request,
+                        enabled = authenticated,
+                        onApprove = { manager.approveJoin(request.userId) },
+                        onReject = { manager.rejectJoin(request.userId) },
+                    )
+                }
+            }
+            if (isHost && pendingSuggestions.isNotEmpty()) {
+                item { LtCap(stringResource(Res.string.listen_together_pending_suggestions)) }
+                items(pendingSuggestions, key = { "sug_" + it.id }) { suggestion ->
+                    PendingSuggestionRow(
+                        suggestion = suggestion,
+                        enabled = authenticated,
+                        onApprove = { manager.approveSuggestion(suggestion.id) },
+                        onReject = { manager.rejectSuggestion(suggestion.id) },
+                    )
+                }
+            }
+            submittedSuggestions.forEach { (id, track) ->
+                item(key = "mine_$id") {
+                    Column {
+                        Text(track.title, color = LtCream, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.listen_together_suggestion_waiting), color = LtCream.copy(alpha = 0.55f), fontSize = 12.sp)
+                    }
+                }
+            }
+            // Up next in the room.
+            if (roomState.queue.isNotEmpty()) {
+                item { LtCap(com.metrolist.shared.ui.vt("Up next in the room", "Berikutnya di room")) }
+                items(roomState.queue.take(20), key = { "q_" + it.id + roomState.queue.indexOf(it) }) { track ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                            track.thumbnail?.let { AsyncImage(url = it, modifier = Modifier.fillMaxSize()) }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(track.title, color = LtCream, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                listOfNotNull(track.artist, track.suggestedBy?.let { com.metrolist.shared.ui.vt("picked by ", "dipilih ") + it }).joinToString(" · "),
+                                color = LtCream.copy(alpha = 0.5f),
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(6.dp)) }
+            item { LeaveRoomButton(isHost = isHost, onClick = manager::leaveRoom) }
+            item {
+                Text(
+                    stringResource(Res.string.settings),
+                    color = LtCream.copy(alpha = 0.6f),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).clickable(onClick = onNavigateToSettings).padding(12.dp),
+                )
+            }
+        }
+    }
+}

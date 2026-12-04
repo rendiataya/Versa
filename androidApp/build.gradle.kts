@@ -450,6 +450,7 @@ dependencies {
 
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.ui.tooling.preview)
 
     implementation(libs.media3.common)
     implementation(libs.media3.exoplayer)
