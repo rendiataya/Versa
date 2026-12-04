@@ -161,7 +161,7 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
 ## 7. Progress & status (keep this section updated)
 
 - **v1.0.0 released** on GitHub (signed release APK `Versa-v1.0.0.apk`).
-- **v2.0.0 built** (versionCode 2, signed with the same key). Notes: `docs/release/v2.0.0/NOTES.md`.
+- **v2.0.0 released** on GitHub (latest, `Versa-v2.0.0.apk`, versionCode 2, same signing key). Notes: `docs/release/v2.0.0/NOTES.md`.
 - **Since v1.0.0 (all committed and pushed, NOT yet built or tested on a phone):**
   Versa Prism EQ, Versa line icons app-wide, Home avatar sign-in sheet, Listen Together redesign,
   full Statistics, Integrations hub, lyric provider picker in the player (Lyrics sources page
