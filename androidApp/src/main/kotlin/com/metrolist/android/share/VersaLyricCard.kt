@@ -102,24 +102,28 @@ object VersaLyricCard {
         val night = Color.rgb(11, 10, 17)
         c.drawColor(night)
 
-        // Aurora: blurred cover (or the Versa gradient) bleeding in from the top.
+        // Aurora: the cover's colours as a smooth gradient over the whole card, fading to night.
         val glow = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        val auroraRect = RectF(-160f, -200f, W + 160f, 900f)
+        val full = RectF(0f, 0f, W.toFloat(), H.toFloat())
         if (cover != null) {
-            val tiny = Bitmap.createScaledBitmap(cover, 12, 12, true)
-            val soft = Bitmap.createScaledBitmap(tiny, 96, 96, true)
-            glow.alpha = 235
-            c.drawBitmap(soft, null, auroraRect, glow)
+            // Shrink to a few pixels, then grow in steps: a soft blur with no blocks or edges.
+            var soft = Bitmap.createScaledBitmap(cover, 6, 8, true)
+            for (s in intArrayOf(24, 96, 270)) soft = Bitmap.createScaledBitmap(soft, s, s * 4 / 3, true)
+            c.drawBitmap(soft, null, full, glow)
         } else {
             glow.shader =
-                LinearGradient(0f, 0f, W.toFloat(), 900f, intArrayOf(0xFF7B2FF7.toInt(), 0xFFFF3D7F.toInt(), 0xFFFFD200.toInt()), null, Shader.TileMode.CLAMP)
-            c.drawRect(auroraRect, glow)
+                LinearGradient(0f, 0f, W.toFloat(), H.toFloat(), intArrayOf(0xFF7B2FF7.toInt(), 0xFFFF3D7F.toInt(), 0xFFFFD200.toInt()), null, Shader.TileMode.CLAMP)
+            c.drawRect(full, glow)
         }
         val fade = Paint()
-        fade.shader = LinearGradient(0f, 300f, 0f, 1000f, Color.argb(0, 11, 10, 17), night, Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), fade)
-        // soft dark veil so text always reads
-        c.drawColor(Color.argb(40, 0, 0, 0))
+        fade.shader =
+            LinearGradient(
+                0f, 0f, 0f, H.toFloat(),
+                intArrayOf(Color.argb(40, 11, 10, 17), Color.argb(150, 11, 10, 17), Color.argb(225, 11, 10, 17), Color.argb(245, 11, 10, 17)),
+                floatArrayOf(0f, 0.35f, 0.7f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+        c.drawRect(full, fade)
 
         val cream = Color.rgb(244, 243, 238)
         val lilac = Color.rgb(201, 184, 255)
@@ -167,36 +171,45 @@ object VersaLyricCard {
             color = cream
             letterSpacing = -0.01f
         }
-        val text = request.lines.joinToString("\n")
+        // Each lyric line is its own paragraph with a clear gap between them.
         val width = (W - PAD * 2).toInt()
-        val areaTop = coverRect.bottom + 150f
-        val areaBottom = H - 170f
-        var size = 84f
-        var layout: StaticLayout
+        val quoteTop = coverRect.bottom + 70f
+        val areaTop = quoteTop + 110f
+        val areaBottom = H - 190f
+        var size = 80f
+        var layouts: List<StaticLayout>
+        var gap: Float
         while (true) {
             lyricPaint.textSize = size
-            layout =
-                StaticLayout.Builder
-                    .obtain(text, 0, text.length, lyricPaint, width)
-                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                    .setLineSpacing(0f, 1.12f)
-                    .setIncludePad(false)
-                    .build()
-            if (layout.height <= areaBottom - areaTop || size <= 36f) break
+            gap = size * 0.55f
+            layouts =
+                request.lines.map { line ->
+                    StaticLayout.Builder
+                        .obtain(line, 0, line.length, lyricPaint, width)
+                        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                        .setLineSpacing(0f, 1.1f)
+                        .setIncludePad(false)
+                        .build()
+                }
+            val total = layouts.sumOf { it.height } + gap * (layouts.size - 1)
+            if (total <= areaBottom - areaTop || size <= 34f) break
             size -= 3f
         }
-        val lyricTop = areaBottom - layout.height
-        // Lilac quote mark just above the lines.
+        // Lilac quote mark right under the header, the lines right under it.
         val quote = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(font(context, 800), Typeface.BOLD_ITALIC)
             color = lilac
-            textSize = 170f
+            textSize = 190f
         }
-        c.drawText("“", PAD - 6f, lyricTop + 40f, quote)
-        c.save()
-        c.translate(PAD, lyricTop)
-        layout.draw(c)
-        c.restore()
+        c.drawText("“", PAD - 8f, quoteTop + 135f, quote)
+        var y = areaTop
+        layouts.forEach { layout ->
+            c.save()
+            c.translate(PAD, y)
+            layout.draw(c)
+            c.restore()
+            y += layout.height + gap
+        }
 
         // Versa mark, bottom right.
         val markPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -206,19 +219,19 @@ object VersaLyricCard {
         }
         val markText = "Versa"
         val markW = markPaint.measureText(markText)
-        val baseY = H - PAD + 6f
+        val baseY = H - PAD + 4f
         val markX = W - PAD - markW
-        val dotR = 15f
-        val dotX = markX - 16f - dotR
-        val dotY = baseY - 12f
-        val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(dotX, dotY, dotR * 2.4f, Color.argb(150, 201, 184, 255), Color.argb(0, 201, 184, 255), Shader.TileMode.CLAMP)
+        // The real Versa mark (the launcher wave), drawn from the app icon's vector.
+        androidx.core.content.ContextCompat.getDrawable(context, com.metrolist.android.R.drawable.ic_launcher_foreground)?.let { logo ->
+            // In its 108-unit box the mark spans x 34..74, y 38..70; scale so it is ~64 px wide.
+            val unit = 64f / 40f
+            val box = (108 * unit).toInt()
+            val logoRight = markX - 14f
+            val left = (logoRight - 74 * unit).toInt()
+            val top = (baseY - 12f - 54 * unit).toInt() // centre the mark on the word
+            logo.setBounds(left, top, left + box, top + box)
+            logo.draw(c)
         }
-        c.drawCircle(dotX, dotY, dotR * 2.4f, halo)
-        val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(dotX - 5f, dotY - 5f, dotR * 1.4f, intArrayOf(Color.WHITE, lilac, Color.rgb(123, 47, 247)), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
-        }
-        c.drawCircle(dotX, dotY, dotR, dot)
         c.drawText(markText, markX, baseY, markPaint)
         return bmp
     }
