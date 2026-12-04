@@ -165,7 +165,9 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   import card redesign, Pulse 7-day window, cover saving fix, leftover translations, player "⋯" menu
   rebuilt as design B+ (round action buttons incl. Download, Sound card with volume/EQ/speed/sleep timer,
   captions + dividers, all Versa line icons via `VersaIcons`), one `VersaSlider` style for every slider
-  (seek bar excluded).
+  (seek bar excluded). Lyric sync: the lyric clock reads the real player position every frame
+  (player + Lyric Orbit), word timings are clipped instead of compressed, KuGou fetches KRC
+  (per-character timing, decoded in `KrcDecoder.kt`, inflate via expect/actual) before LRC.
   → **Next step:** run a debug build to catch compile errors, then device-test.
 - The last successful debug build was before the Versa Prism change.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.

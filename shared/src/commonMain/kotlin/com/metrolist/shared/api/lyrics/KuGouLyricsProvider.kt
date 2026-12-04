@@ -37,7 +37,13 @@ class KuGouLyricsProvider(
                     ?.takeIf { it.isNotBlank() }
                     ?.let { searchSongs(keyword.copy(album = null), duration) }
                 ?: return null
-        val lrc = downloadLyrics(searchResult.first, searchResult.second) ?: return null
+        // Versa: KRC first (real per-word / per-character timing), plain LRC as the fallback.
+        runCatching { downloadLyrics(searchResult.first, searchResult.second, "krc") }
+            .getOrNull()
+            ?.let(::decodeKrc)
+            ?.let { krcToMlx(it, title, artist) }
+            ?.let { return it }
+        val lrc = downloadLyrics(searchResult.first, searchResult.second)?.decodeToString() ?: return null
         return lrcToMlx(lrc.normalize(), title, artist)
     }
 
@@ -101,12 +107,13 @@ class KuGouLyricsProvider(
     private suspend fun downloadLyrics(
         id: Long,
         accessKey: String,
-    ): String? {
+        format: String = "lrc",
+    ): ByteArray? {
         val response: String =
             httpClient
                 .prepareGet("https://lyrics.kugou.com/download") {
                     expectMissingLyrics()
-                    parameter("fmt", "lrc")
+                    parameter("fmt", format)
                     parameter("charset", "utf8")
                     parameter("client", "pc")
                     parameter("ver", 1)
@@ -115,7 +122,7 @@ class KuGouLyricsProvider(
                 }.readLyricsText() ?: return null
         val root = json.parseToJsonElement(response).jsonObject
         val content = checkNotNull(root["content"]?.jsonPrimitive?.content) { "Missing lyrics content" }
-        return Base64.decode(content).decodeToString()
+        return Base64.decode(content)
     }
 
     private fun generateKeyword(

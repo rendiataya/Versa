@@ -287,7 +287,9 @@ internal fun VersaNowPlaying(
 ) {
     val position by viewModel.currentPosition.collectAsState()
     val lyricPosition = position + state.lyricsOffsetMs
-    val versaClock = rememberSmoothClock(lyricPosition, state.isPlaying)
+    val lyricsOffset by androidx.compose.runtime.rememberUpdatedState(state.lyricsOffsetMs)
+    val versaClock =
+        rememberSmoothClock(lyricPosition, state.isPlaying) { viewModel.currentPositionMs() + lyricsOffset }
     val progress = if (state.durationMs > 0) (position.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
     val song = state.song
 
@@ -838,7 +840,9 @@ fun VersaPlayPauseGlyph(
 fun rememberSmoothClock(
     positionMs: Long,
     isPlaying: Boolean,
+    livePositionMs: (() -> Long)? = null,
 ): () -> Long {
+    if (livePositionMs != null) return rememberLiveClock(positionMs, isPlaying, livePositionMs)
     val frame = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     val anchor = remember { LongArray(2) } // [0] position, [1] frame time it was taken at
     val playing by androidx.compose.runtime.rememberUpdatedState(isPlaying)
@@ -857,6 +861,37 @@ fun rememberSmoothClock(
         {
             val f = frame.longValue
             if (playing && anchor[1] != 0L) anchor[0] + (f - anchor[1]).coerceAtLeast(0L) else anchor[0]
+        }
+    }
+}
+
+/**
+ * Lyric clock driven by the audio player itself: every frame it asks the player for its real
+ * position (which follows the audio clock and playback speed), so lyrics never drift. Tiny
+ * backward jitters while playing are ignored so the fill never twitches.
+ */
+@Composable
+private fun rememberLiveClock(
+    positionMs: Long,
+    isPlaying: Boolean,
+    livePositionMs: () -> Long,
+): () -> Long {
+    val frame = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    val live by androidx.compose.runtime.rememberUpdatedState(livePositionMs)
+    val playing by androidx.compose.runtime.rememberUpdatedState(isPlaying)
+    val fallback by androidx.compose.runtime.rememberUpdatedState(positionMs)
+    val last = remember { LongArray(1) }
+    androidx.compose.runtime.LaunchedEffect(isPlaying) {
+        while (isPlaying) androidx.compose.runtime.withFrameMillis { frame.longValue = it }
+    }
+    return remember {
+        {
+            frame.longValue // read so the draw phase re-runs every frame
+            val p = runCatching { live() }.getOrElse { fallback }
+            val prev = last[0]
+            val out = if (playing && p < prev && prev - p < 120L) prev else p
+            last[0] = out
+            out
         }
     }
 }
@@ -1029,9 +1064,12 @@ fun versaWordTimes(
         }
         val out = units.map { Triple(it.text, it.start, it.end) }
         val lastEnd = out.lastOrNull()?.third ?: return out
-        if (lastEnd <= endMs || lastEnd <= entry.time) return out
-        val k = (endMs - entry.time).toDouble() / (lastEnd - entry.time)
-        return out.map { (w, s, e) -> Triple(w, entry.time + ((s - entry.time) * k).toLong(), entry.time + ((e - entry.time) * k).toLong()) }
+        if (lastEnd <= endMs || endMs <= entry.time) return out
+        // Keep the provider's real timings; only words that run past the next line are clipped.
+        return out.map { (w, s, e) ->
+            val cs = s.coerceAtMost(endMs - 1)
+            Triple(w, cs, e.coerceIn(cs + 1, endMs))
+        }
     }
     // No provider timings: tokens are Latin words (with their space) or single CJK/Thai characters.
     val tokens = mutableListOf<String>()
