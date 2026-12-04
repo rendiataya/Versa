@@ -14,7 +14,7 @@ a{display:block;height:52px;line-height:52px;border-radius:26px;font-weight:800;
 <a class="g" href="https://github.com/rendiataya/Versa/releases/latest">Get Versa for Android</a>
 <a class="g" id="yt">Open in YouTube Music</a>
 </div><script>
-var q=new URLSearchParams(location.search),na=q.get('noapp');if(na){}kind=location.pathname.indexOf('/p')===0?'p':'s',id=kind==='s'?q.get('v'):q.get('list');
+var q=new URLSearchParams(location.search),na=q.get('noapp');if(na){}kind=location.pathname.indexOf('/p/')>=0?'p':'s',id=kind==='s'?q.get('v'):q.get('list');
 var yt=kind==='s'?'https://music.youtube.com/watch?v='+id:'https://music.youtube.com/playlist?list='+id;
 document.getElementById('yt').href=yt;
 if(kind==='s'&&id)document.getElementById('art').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';else document.getElementById('art').style.display='none';

@@ -33,9 +33,9 @@ playlist imports and an in-app updater.
 - **Builds are slow (15–40 min) and the laptop has ~7 GB RAM.** Only build when the owner asks, or
   ask first ("Build sekarang?"). Never edit source files while a Gradle build is running — it has
   corrupted build caches before.
-- **Share links:** `VersaLinks` / `ShareUrls` give `https://rendiataya.github.io/s/?v=ID` and `/p/?list=ID`.
-  The site lives in `docs/site-github-io` (copy to the `rendiataya.github.io` repo root). The app opens
-  them (verified App Link, `versaLinkToYouTube` in MetrolistApp). New signing key = update assetlinks.json.
+- **Share links:** `VersaLinks` / `ShareUrls` give `https://rendiataya.github.io/Versa/s/?v=ID` and `/Versa/p/?list=ID`.
+  Pages: Versa repo, branch main, folder `/docs` (`docs/s`, `docs/p`, `docs/index.html`, `.nojekyll`).
+  The page hands off to the app via intent://; the app maps them in `versaLinkToYouTube` (MetrolistApp).
 - **Version:** do not bump `appVersion`/`versionCode` until the owner says the next release is
   ready. The next release is planned as one large update (not 1.0.1 yet).
 - **Designs first:** for new screens the usual flow is: make 3 options as an HTML mock → render a
