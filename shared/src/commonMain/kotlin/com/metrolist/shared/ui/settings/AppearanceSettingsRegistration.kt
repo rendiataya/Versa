@@ -120,8 +120,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             if (host.platform == SettingsPlatform.ANDROID) {
                 switch(
                     id = "floatingLyrics",
-                    title = "Lirik mengambang (island)",
-                    description = "Tampilkan lirik di pil mengambang di atas app lain saat musik diputar",
+                    title = com.metrolist.shared.ui.vt("Lyric Orbit", "Lyric Orbit"),
+                    description = com.metrolist.shared.ui.vt("Lyrics that orbit your front camera, over any app", "Lirik yang mengorbit kamera depan, di atas app apa pun"),
                     checked = settings.floatingLyrics,
                 ) { settings.floatingLyrics = it }
             }

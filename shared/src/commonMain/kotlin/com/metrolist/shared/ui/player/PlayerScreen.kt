@@ -1625,7 +1625,7 @@ fun PlayerScreen(
                                 landscapeMenuActions +
                                     PlayerMenuAction(
                                         icon = MetrolistIcons.Outlined.Bedtime,
-                                        title = "Timer tidur",
+                                        title = com.metrolist.shared.ui.vt("Sleep timer", "Timer tidur"),
                                         description = sleepTimerState.remainingMs?.takeIf { sleepTimerState.isActive }?.let { "Sisa " + formatSleepTimerRemaining(it) },
                                         onClick = {
                                             showPlayerMenu = false

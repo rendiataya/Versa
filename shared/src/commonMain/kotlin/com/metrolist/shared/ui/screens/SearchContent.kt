@@ -2260,9 +2260,9 @@ private fun VersaExploreMosaic(onExplore: (String) -> Unit) {
     val tiles =
         listOf(
             VersaExploreTile(com.metrolist.shared.ui.vt("FOR YOU", "UNTUKMU"), "Indie\nIndonesia", "indie indonesia", listOf(c(0xFFFF3D7F), c(0xFF7B2FF7))),
-            VersaExploreTile(null, "Fokus", "lagu fokus belajar", listOf(c(0xFF11998E), c(0xFF0B486B))),
+            VersaExploreTile(null, com.metrolist.shared.ui.vt("Focus", "Fokus"), "focus study music", listOf(c(0xFF11998E), c(0xFF0B486B))),
             VersaExploreTile(null, com.metrolist.shared.ui.vt("Heartbreak", "Galau"), "lagu galau", listOf(c(0xFF355C7D), c(0xFF6C5B7B))),
-            VersaExploreTile(null, "Workout", "lagu workout", listOf(c(0xFFF7971E), c(0xFFFF512F))),
+            VersaExploreTile(null, "Workout", "workout music", listOf(c(0xFFF7971E), c(0xFFFF512F))),
             VersaExploreTile(null, com.metrolist.shared.ui.vt("Charts", "Tangga ${com.metrolist.shared.ui.vt("songs", "lagu")}"), "top 50 indonesia", emptyList()),
             VersaExploreTile(null, com.metrolist.shared.ui.vt("Chill", "Santai"), "lagu santai akustik", listOf(c(0xFF00C2FF), c(0xFF0052D4))),
         )

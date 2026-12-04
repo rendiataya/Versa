@@ -78,7 +78,7 @@ fun VersaBrowseContent(
 ) {
     val gradient = heroGradients[abs(title.hashCode()) % heroGradients.size]
     val shelfCount = page.sections.count { it.items.isNotEmpty() }
-    val tagline = page.sections.firstOrNull()?.subtitle ?: if (shelfCount > 0) "$shelfCount rak pilihan untukmu." else null
+    val tagline = page.sections.firstOrNull()?.subtitle ?: if (shelfCount > 0) com.metrolist.shared.ui.vt("$shelfCount shelves picked for you.", "$shelfCount rak pilihan untukmu.") else null
 
     LazyColumn(Modifier.fillMaxSize().background(BBg), contentPadding = PaddingValues(bottom = bottomInset + 24.dp)) {
         item(key = "hero") {

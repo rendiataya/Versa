@@ -244,10 +244,10 @@ private fun VersaHero(
     val greeting =
         remember {
             when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-                in 4..10 -> "Selamat\npagi."
-                in 11..14 -> "Selamat\nsiang."
-                in 15..17 -> "Selamat\nsore."
-                else -> "Selamat\nmalam."
+                in 4..10 -> com.metrolist.shared.ui.vt("Good\nmorning.", "Selamat\npagi.")
+                in 11..14 -> com.metrolist.shared.ui.vt("Good\nafternoon.", "Selamat\nsiang.")
+                in 15..17 -> com.metrolist.shared.ui.vt("Good\nevening.", "Selamat\nsore.")
+                else -> com.metrolist.shared.ui.vt("Good\nnight.", "Selamat\nmalam.")
             }
         }
     val day =

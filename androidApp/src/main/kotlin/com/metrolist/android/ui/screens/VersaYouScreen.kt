@@ -291,7 +291,7 @@ fun VersaSignInIntro(
             VersaMark(Modifier.size(44.dp), Cream)
             Spacer(Modifier.height(10.dp))
             Text(
-                "Bawa musikmu\nke Versa.",
+                com.metrolist.shared.ui.vt("Bring your music\nto Versa.", "Bawa musikmu\nke Versa."),
                 color = Cream,
                 fontSize = 40.sp,
                 lineHeight = 42.sp,
@@ -299,7 +299,7 @@ fun VersaSignInIntro(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                "Masuk supaya playlist, lagu yang disukai, dan riwayatmu ikut tersinkron.",
+                com.metrolist.shared.ui.vt("Sign in so your playlists, liked songs and history sync along.", "Masuk supaya playlist, lagu yang disukai, dan riwayatmu ikut tersinkron."),
                 color = Cream.copy(alpha = 0.6f),
                 fontSize = 14.sp,
             )
