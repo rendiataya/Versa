@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,13 +59,31 @@ fun IntegrationsScreen(
         }
     }
 
+    // Versa: open on the integrations hub; a row opens that service's own page.
+    var hubPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialPage) }
+    var showHub by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialPage == null) }
+    if (showHub) {
+        VersaIntegrationsHub(
+            bottomInset = LocalMiniPlayerBottomInset.current,
+            onBack = onNavigateBack,
+            onOpen = {
+                hubPage = it
+                showHub = false
+            },
+            onListenTogether = onNavigateToListenTogether,
+        )
+        return
+    }
+    val closeToHub: () -> Unit = if (initialPage == null) ({ showHub = true }) else onNavigateBack
+    androidx.activity.compose.BackHandler(enabled = initialPage == null) { showHub = true }
+
     SharedIntegrationsScreen(
         host =
             SharedIntegrationsHost(
                 platform = SettingsPlatform.ANDROID,
-                onClose = onNavigateBack,
+                onClose = closeToHub,
                 bottomContentPadding = LocalMiniPlayerBottomInset.current,
-                initialPage = initialPage,
+                initialPage = hubPage,
                 discordLoginInProgress = discordLoginInProgress,
                 playbackPosition = playerConnection?.currentPosition,
                 currentPositionMs = { playerConnection?.currentPositionMs() ?: 0L },

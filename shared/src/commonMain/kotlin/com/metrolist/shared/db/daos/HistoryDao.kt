@@ -63,6 +63,12 @@ interface HistoryDao {
         toMillis: Long,
     ): Long
 
+    @Query("SELECT COUNT(*) FROM event WHERE timestamp > :fromMillis AND timestamp <= :toMillis")
+    suspend fun versaPlayCountBetween(
+        fromMillis: Long,
+        toMillis: Long,
+    ): Int
+
     @Query("SELECT COUNT(DISTINCT songId) FROM event WHERE timestamp > :fromMillis AND timestamp <= :toMillis")
     suspend fun versaSongCountBetween(
         fromMillis: Long,
