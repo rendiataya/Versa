@@ -563,7 +563,7 @@ class AndroidPlaylistImportService : Service() {
         state: ImportProgressState,
     ) {
         val (current, total) = state.progressCounts()
-        VersaImportProgress.state.value = VersaImportProgress.State(request.playlistTitle, state.notificationText(), current, total)
+        VersaImportProgress.state.value = VersaImportProgress.State(request.requestId, request.playlistTitle, state.notificationText(), current, total)
         AndroidPlaylistImportNotifier.showProgress(
             context = this,
             requestId = request.requestId,

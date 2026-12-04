@@ -1467,15 +1467,8 @@ fun MetrolistApp(
                                                 navigationBarContentInset =
                                                     calculateNavigationContentInset(maxHeight, with(density) { size.height.toDp() })
                                             }
-                                        }.then(
-                                            if (activeImport != null) {
-                                                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                                            } else {
-                                                Modifier
-                                            },
-                                        ),
+                                        }.nestedScroll(com.metrolist.android.playlistimport.VersaImportProgress.scrollConnection), // Versa: no top import bar; scrolling shrinks the bottom one
                                 ) {
-                                    PlaylistImportProgressCard()
                                     Scaffold(
                                         containerColor = Color.Transparent,
                                         contentWindowInsets = WindowInsets(0),
@@ -1956,9 +1949,10 @@ fun MetrolistApp(
                     }
 
                     com.metrolist.android.ui.screens.VersaImportProgressCard(
+                        expanded = currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore),
                         modifier =
                             Modifier
-                                .align(Alignment.BottomCenter)
+                                .align(Alignment.BottomEnd)
                                 .padding(bottom = miniPlayerCollapsedBound + 12.dp)
                                 .zIndex(99f),
                     )
