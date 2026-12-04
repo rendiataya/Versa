@@ -559,7 +559,7 @@ private fun LyricsMode(
     LaunchedEffect(currentPos) {
         if (currentPos < 0) return@LaunchedEffect
         val sinceUser = lastUserScroll?.elapsedNow()?.inWholeMilliseconds ?: Long.MAX_VALUE
-        if (sinceUser < 3_000L || listState.isScrollInProgress) return@LaunchedEffect
+        if (sinceUser < 3_000L) return@LaunchedEffect
         listState.versaScrollToLine(currentPos, 0.3f)
     }
     androidx.compose.foundation.lazy.LazyColumn(
@@ -1064,19 +1064,24 @@ suspend fun androidx.compose.foundation.lazy.LazyListState.versaScrollToLine(
     index: Int,
     anchor: Float,
 ) {
+    // Always glide: when the line is off screen, estimate the distance from the average line
+    // height, glide there, then settle precisely on the line.
     val target = (layoutInfo.viewportSize.height * anchor).toInt()
-    val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-    if (item == null) {
-        scrollToItem((index - 1).coerceAtLeast(0))
-    }
-    val now = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: run {
-        scrollToItem(index, -target)
-        return
-    }
-    animateScrollBy(
-        (now.offset - target).toFloat(),
-        tween(750, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-    )
+    val visible = layoutInfo.visibleItemsInfo
+    if (visible.isEmpty()) return
+    val item = visible.firstOrNull { it.index == index }
+    val distance =
+        if (item != null) {
+            (item.offset - target).toFloat()
+        } else {
+            val avg = visible.sumOf { it.size }.toFloat() / visible.size + layoutInfo.mainAxisItemSpacing
+            val first = visible.first()
+            (index - first.index) * avg + first.offset - target
+        }
+    animateScrollBy(distance, tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    val settled = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: return
+    val rest = (settled.offset - target).toFloat()
+    if (kotlin.math.abs(rest) > 2f) animateScrollBy(rest, tween(250))
 }
 
 /** Soft fade at the top and bottom of a lyric window. */
