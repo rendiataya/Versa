@@ -2112,7 +2112,7 @@
     <string name="metroeq_profile_name">Nama profil</string>
     <string name="metroeq_custom_profile">Profil kustom</string>
     <string name="metroeq_peak_reduction">Proteksi peak: %1$s dB</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_save_as">Simpan sebagai</string>
     <string name="download_error_incomplete">YouTube tidak menyediakan berkas audio secara lengkap. Coba lagi nanti atau gunakan jaringan lain.</string>
     <string name="chip_content_description">%1$s, chip</string>

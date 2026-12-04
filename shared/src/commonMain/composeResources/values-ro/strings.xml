@@ -2316,7 +2316,7 @@
     <string name="metroeq_profile_name">Nume profil</string>
     <string name="metroeq_custom_profile">Profil personalizat</string>
     <string name="metroeq_preset_vocal">Voci</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="metroeq_save_as">Salvează ca</string>
     <string name="metroeq_preset_bass">Amplificare joase</string>

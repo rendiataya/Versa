@@ -106,7 +106,7 @@
     <string name="credits_collaborators_section">Collaborators</string>
     <string name="credits_leads_section">Leads</string>
     <string name="credits_creator_section">Creator</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_peak_reduction">Peak protection: %1$s dB</string>
     <string name="metroeq_preset_flat">Flat</string>
     <string name="metroeq_preset_bass">Bass boost</string>

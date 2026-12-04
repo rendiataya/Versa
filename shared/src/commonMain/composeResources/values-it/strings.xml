@@ -2121,7 +2121,7 @@
     <string name="metroeq_custom_profile">Profilo personalizzato</string>
     <string name="metroeq_peak_reduction">Protezione picchi: %1$s dB</string>
     <string name="metroeq_preset_vocal">Voce</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="equalizer_create_custom">Crea equalizzatore personalizzato</string>
     <string name="metroeq_preset_bass">Bassi potenziati</string>

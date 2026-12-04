@@ -2397,7 +2397,7 @@
     <string name="metroeq_custom_profile">Perfil personalitzat</string>
     <string name="metroeq_peak_reduction">Protecció contra pics: %1$s dB</string>
     <string name="metroeq_preset_vocal">Veus</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="metroeq_save_as">Desa com a</string>
     <string name="metroeq_preset_bass">Reforç dels greus</string>

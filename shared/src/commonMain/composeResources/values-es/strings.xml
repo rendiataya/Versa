@@ -2303,7 +2303,7 @@
     <string name="lyrics_color_follow_theme">Seguir tema</string>
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <plurals name="n_hidden_song">
         <item quantity="one">%1$d oculto</item>
         <item quantity="many">%1$d ocultos</item>

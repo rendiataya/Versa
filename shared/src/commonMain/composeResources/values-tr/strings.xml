@@ -2367,7 +2367,7 @@
     <string name="metroeq_custom_profile">Özel profil</string>
     <string name="metroeq_peak_reduction">Tepe koruması: %1$s dB</string>
     <string name="metroeq_preset_vocal">Vokal</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="metroeq_save_as">Farklı kaydet</string>
     <string name="metroeq_preset_bass">Bas güçlendirme</string>

@@ -2530,7 +2530,7 @@
     <string name="metroeq_profile_name">Название профиля</string>
     <string name="metroeq_custom_profile">Пользовательский профиль</string>
     <string name="metroeq_preset_vocal">Вокал</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_preset_rock">Рок</string>
     <string name="metroeq_peak_reduction">Защита от перегрузки: %1$s дБ</string>
     <string name="metroeq_save_as">Сохранить как</string>

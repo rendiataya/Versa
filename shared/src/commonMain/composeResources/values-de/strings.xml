@@ -2282,7 +2282,7 @@
     <string name="metroeq_custom_profile">Benutzerdefiniertes Profil</string>
     <string name="metroeq_peak_reduction">Spitzenpegelschutz: %1$s dB</string>
     <string name="metroeq_preset_vocal">Gesang</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq" translatable="false">Versa Prism</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="metroeq_save_as">Speichern als</string>
     <string name="metroeq_preset_bass">Bassverstärkung</string>

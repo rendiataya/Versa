@@ -7,6 +7,8 @@
 
 package com.metrolist.shared.ui.equalizer
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -283,80 +285,48 @@ private fun ProfilesPage(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    var selectingProfile by remember { mutableStateOf(false) }
-                    ListItem(
-                        modifier = Modifier.clip(MaterialTheme.shapes.large).clickable { selectingProfile = true },
-                        trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    ) {
-                        Text(
-                            currentTitle ?: stringResource(Res.string.eq_disabled),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                    DropdownMenu(expanded = selectingProfile, onDismissRequest = { selectingProfile = false }) {
-                        Text(
-                            stringResource(Res.string.metroeq_presets),
-                            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        EqualizerPreset.entries.forEach { choice ->
-                            val title = presetName(choice)
-                            DropdownMenuItem(
-                                text = { Text(title) },
-                                onClick = {
-                                    selectingProfile = false
-                                    changeProfile { EqualizerProfiles.activatePreset(choice, title) }
-                                },
-                            )
-                        }
-                        if (profiles.isNotEmpty()) {
-                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                            Text(
-                                stringResource(Res.string.metroeq_profiles),
-                                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            profiles.forEach { profile ->
-                                DropdownMenuItem(
-                                    text = { Text(profile.name) },
-                                    onClick = {
-                                        selectingProfile = false
-                                        changeProfile { EqualizerProfiles.setActive(profile.id) }
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-                if (savedProfile) {
-                    IconButton(onClick = { confirmingProfileDelete = true }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(
-                            MetrolistIcons.Outlined.Delete,
-                            contentDescription = stringResource(Res.string.delete),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
-                ExpressiveSwitch(
-                    checked = EqualizerProfiles.isEnabled,
-                    onCheckedChange = EqualizerProfiles::setEnabled,
-                    modifier =
-                        Modifier.padding(end = 12.dp).semantics {
-                            contentDescription = equalizerLabel
-                        },
+        // Versa Prism header: name, live state, master switch.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Versa Prism",
+                    color = Color(0xFFF4F3EE),
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-1).sp,
                 )
+                Text(
+                    if (EqualizerProfiles.isEnabled) (currentTitle ?: customProfileName) else stringResource(Res.string.eq_disabled),
+                    color = if (EqualizerProfiles.isEnabled) Color(0xFFC9B8FF) else Color(0xFFF4F3EE).copy(alpha = 0.5f),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (savedProfile) {
+                IconButton(onClick = { confirmingProfileDelete = true }, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MetrolistIcons.Outlined.Delete, contentDescription = stringResource(Res.string.delete), tint = Color(0xFFFF6F8A))
+                }
+            }
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .clickable { EqualizerProfiles.setEnabled(!EqualizerProfiles.isEnabled) }
+                    .semantics { contentDescription = equalizerLabel },
+            ) { com.metrolist.shared.ui.menu.VersaSwitch(EqualizerProfiles.isEnabled) }
+        }
+        // Presets and saved profiles as glass chips.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            EqualizerPreset.entries.forEach { choice ->
+                val title = presetName(choice)
+                PrismChip(title, selected = preset == choice) { changeProfile { EqualizerProfiles.activatePreset(choice, title) } }
+            }
+            profiles.forEach { profile ->
+                PrismChip(profile.name, selected = activeId == profile.id && preset == null) { changeProfile { EqualizerProfiles.setActive(profile.id) } }
             }
         }
         error?.let {
@@ -371,8 +341,9 @@ private fun ProfilesPage(
         PreampControl(meter.gainReductionDb)
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(24.dp),
+            color = Color.White.copy(alpha = 0.06f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -523,6 +494,27 @@ private fun ProfilesPage(
     }
 }
 
+@Composable
+private fun PrismChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        label,
+        color = if (selected) Color(0xFF08080A) else Color(0xFFF4F3EE),
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(if (selected) Color(0xFFC9B8FF) else Color.White.copy(alpha = 0.08f))
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+    )
+}
+
 private data class MeterReadout(
     val sampleRate: Int,
     val levels: FloatArray,
@@ -576,7 +568,7 @@ private fun EqualizerGraph(
     val currentMaxFrequency by rememberUpdatedState(maxFrequency)
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = Color(0xFFF4F3EE).copy(alpha = 0.55f))
     val gainLabels = listOf(range, 0.0, -range).map { stringResource(Res.string.loudness_value, it.toInt().toString()) }
     val labelInset = with(density) { 16.dp.toPx() }
     val left = labelInset + gainLabels.maxOf { textMeasurer.measure(it, labelStyle).size.width }.toFloat() + with(density) { 8.dp.toPx() }
@@ -586,9 +578,10 @@ private fun EqualizerGraph(
     val bottom = with(density) { 32.dp.toPx() }
     val frequencies = listOf(100, 1000, 10000).filter { it < maxFrequency }
     val frequencyLabels = frequencies.map { stringResource(Res.string.sample_rate_value, it) }
-    val lineColor = MaterialTheme.colorScheme.primary
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
-    val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
+    // Versa Prism: lilac curve on dark glass.
+    val lineColor = Color(0xFFC9B8FF)
+    val gridColor = Color.White.copy(alpha = 0.08f)
+    val backgroundColor = Color.White.copy(alpha = 0.05f)
     val graphDescription = stringResource(Res.string.adjust_audio_equalizer)
 
     fun editableBand(index: Int): Boolean {
