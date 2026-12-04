@@ -1,0 +1,129 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#151517;color:#F4F3EE;font-family:'Plus Jakarta Sans',sans-serif;padding:36px 40px;display:flex;gap:34px;width:max-content}
+.fig{width:390px}.fig h2{font-size:20px;font-weight:800;margin-bottom:16px}.fig h2 small{display:block;font-size:12px;font-weight:500;opacity:.55;margin-top:4px;line-height:1.35}
+.phone{width:390px;height:860px;border-radius:40px;overflow:hidden;position:relative;background:#08080A}
+.glow{position:absolute;inset:0;background:radial-gradient(420px 420px at 10% 20%,rgba(123,47,247,.55),transparent 70%),radial-gradient(380px 340px at 95% 70%,rgba(0,194,255,.25),transparent 70%)}
+.lyr{position:absolute;inset:0;padding:120px 26px;font-weight:800;font-size:27px;line-height:1.2;letter-spacing:-.01em}
+.lyr p{margin-bottom:22px;opacity:.22}.lyr p.on{opacity:1;color:#E6DEFF;text-shadow:0 0 18px rgba(170,140,255,.6)}.lyr p.r{text-align:right}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.topbtn{position:absolute;top:52px;right:20px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#F4F3EE}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:rgba(244,243,238,.55)}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.09);border-top-color:rgba(255,255,255,.22)}
+.cap{font-size:9.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:rgba(244,243,238,.5);padding:12px 6px 7px}
+.card{border-radius:22px;padding:2px 10px}
+.item{display:flex;align-items:center;gap:13px;padding:11px 6px;font-size:14px;font-weight:600}
+.item .t{flex:1}.sub{display:block;font-size:10.5px;font-weight:500;opacity:.5;margin-top:1px}
+.sep{height:1px;margin-left:39px;background:rgba(255,255,255,.06)}
+.sw{width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.14);position:relative;flex:none}.sw:after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#F4F3EE}
+.sw.on{background:#C9B8FF}.sw.on:after{left:19px;background:#1a1530}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:34px 34px 0 0;background:rgba(20,18,28,.97);border:1px solid rgba(255,255,255,.1);padding:10px 16px 26px}
+.grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:2px auto 12px}
+.title{font-size:22px;font-weight:800;letter-spacing:-.02em;padding:0 6px}.title i{color:#C9B8FF;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:2px 4px}
+.chip{border-radius:16px;padding:8px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip.on{background:#F4F3EE;color:#141218}.chip .b{font-size:9px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:8px;background:rgba(201,184,255,.22);color:#C9B8FF}.chip.on .b{background:#C9B8FF;color:#141218}
+.sl{position:relative;height:20px;flex:1;display:flex;align-items:center}
+.tr{height:4px;border-radius:2px;width:100%;background:rgba(255,255,255,.14)}
+.fb{position:absolute;height:4px;border-radius:2px;background:#C9B8FF}
+.kn{position:absolute;width:15px;height:15px;border-radius:50%;background:#F4F3EE;box-shadow:0 0 12px rgba(201,184,255,.65)}
+.pct{color:#C9B8FF;font-size:11px;font-weight:800;min-width:44px;text-align:right}
+.circrow{display:flex;justify-content:space-between;padding:6px 6px 4px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;font-size:10px;font-weight:700}
+.cb .c{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,255,255,.3);color:#E6DEFF}
+.pop{position:absolute;top:102px;right:16px;width:290px;border-radius:26px;padding:8px;background:rgba(24,21,34,.96);border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.28);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(123,47,247,.25)}
+.seg{display:flex;border-radius:14px;padding:3px;background:rgba(255,255,255,.06);margin:4px 4px 6px}
+.seg div{flex:1;text-align:center;font-size:11px;font-weight:700;padding:7px 0;border-radius:11px;color:rgba(244,243,238,.6)}.seg .on{background:rgba(201,184,255,.2);color:#E6DEFF}
+.provider{display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 14px;margin:2px 4px 4px}
+.dot{width:8px;height:8px;border-radius:50%;background:#38EF7D;box-shadow:0 0 10px #38EF7D}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M4 7h11M19 7h1M4 17h3M11 17h9M19 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM11 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M17.5 11a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0zM16 16l4 4"/></symbol>
+<symbol id="refetch" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9M18 3.8v3.6h-3.6M6 20.2v-3.6h3.6"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M5 19l1-4L15.5 5.5a2 2 0 0 1 3 3L9 18zM13.5 7.5l3 3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><path d="M9 9h9a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 20H9a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 9 9zM15.5 9V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h1.5"/></symbol>
+<symbol id="translate" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.8 3.5-3 6-6.5 7.5M13 20l3.5-8 3.5 8M14.2 17.5h4.6"/></symbol>
+<symbol id="ai" viewBox="0 0 24 24"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8zM18 16l.7 1.8 1.8.7-1.8.7L18 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="roman" viewBox="0 0 24 24"><path d="M4 18l4-12 4 12M5.5 14h5M14 18V9M14 12a3 3 0 0 1 6 0v6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM12 8v4.3l2.9 1.9"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M4 12h1.5M7.5 8v8M11 5v14M14.5 9v6M18 7v10M20.5 12H20"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<!-- A -->
+<div class="fig"><h2>A · Versa Sheet <small>Bottom sheet seperti menu titik tiga: tombol bulat + kartu bergaris per bagian</small></h2>
+<div class="phone"><div class="glow"></div>
+<div class="lyr"><p>Baris lirik sebelumnya</p><p class="on">Baris yang sedang dinyanyi</p><p class="r">Baris penyanyi kedua</p><p>Baris berikutnya</p></div>
+<div class="dim"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="title">Lyrics. <i>your way.</i></div>
+<div class="circrow" style="margin-top:10px">
+<div class="cb"><div class="c"><svg class="i"><use href="#search"/></svg></div>Sources</div>
+<div class="cb"><div class="c"><svg class="i"><use href="#refetch"/></svg></div>Refetch</div>
+<div class="cb"><div class="c"><svg class="i"><use href="#edit"/></svg></div>Edit</div>
+<div class="cb"><div class="c"><svg class="i"><use href="#copy"/></svg></div>Copy</div></div>
+<div class="cap">Display</div>
+<div class="card glass">
+<div class="item"><svg class="i muted"><use href="#translate"/></svg><span class="t">Show translation</span><div class="sw on"></div></div><div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#roman"/></svg><span class="t">Romanize<span class="sub">Show original too</span></span><div class="sw"></div></div><div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#ai"/></svg><span class="t">AI translation<span class="sub">Translate this song</span></span><svg class="i muted" style="width:15px"><use href="#chev"/></svg></div>
+</div>
+<div class="cap">Timing</div>
+<div class="card glass">
+<div class="item"><svg class="i muted"><use href="#clock"/></svg><div class="sl"><div class="tr"></div><div class="fb" style="left:50%;width:12%"></div><div class="kn" style="left:calc(62% - 7px)"></div></div><div class="pct">+250 ms</div></div><div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#wave"/></svg><span class="t">Vocal sync<span class="sub">Auto offset from the singing</span></span><div class="sw on"></div></div>
+</div>
+</div></div></div>
+
+<!-- B -->
+<div class="fig"><h2>B · Versa Popover <small>Kartu kaca melayang dari tombol kanan atas, ringkas, lirik tetap terlihat</small></h2>
+<div class="phone"><div class="glow"></div>
+<div class="lyr"><p>Baris lirik sebelumnya</p><p class="on">Baris yang sedang dinyanyi</p><p class="r">Baris penyanyi kedua</p><p>Baris berikutnya</p></div>
+<div class="topbtn"><svg class="i"><use href="#tune"/></svg></div>
+<div class="pop">
+<div class="provider glass"><div class="dot"></div><span style="flex:1;font-size:13px;font-weight:700">BetterLyrics<span class="sub">Word synced · tap to change</span></span><svg class="i muted" style="width:15px"><use href="#chev"/></svg></div>
+<div class="seg"><div class="on">Original</div><div>Translate</div><div>Romanize</div></div>
+<div class="item" style="padding:10px 10px"><svg class="i muted"><use href="#clock"/></svg><div class="sl"><div class="tr"></div><div class="fb" style="left:50%;width:12%"></div><div class="kn" style="left:calc(62% - 7px)"></div></div><div class="pct">+250</div></div>
+<div class="sep" style="margin-left:12px"></div>
+<div class="item" style="padding:10px 10px"><svg class="i muted"><use href="#wave"/></svg><span class="t">Vocal sync</span><div class="sw on"></div></div>
+<div class="sep" style="margin-left:12px"></div>
+<div style="display:flex;justify-content:space-around;padding:10px 4px 4px">
+<div class="cb" style="width:56px"><div class="c" style="width:40px;height:40px"><svg class="i"><use href="#refetch"/></svg></div>Refetch</div>
+<div class="cb" style="width:56px"><div class="c" style="width:40px;height:40px"><svg class="i"><use href="#ai"/></svg></div>AI</div>
+<div class="cb" style="width:56px"><div class="c" style="width:40px;height:40px"><svg class="i"><use href="#edit"/></svg></div>Edit</div>
+<div class="cb" style="width:56px"><div class="c" style="width:40px;height:40px"><svg class="i"><use href="#copy"/></svg></div>Copy</div>
+</div></div></div></div>
+
+<!-- C -->
+<div class="fig"><h2>C · Versa Source Studio <small>Sumber lirik jadi bintang: chip provider dengan label sync, lalu tampilan &amp; timing</small></h2>
+<div class="phone"><div class="glow"></div>
+<div class="lyr"><p>Baris lirik sebelumnya</p><p class="on">Baris yang sedang dinyanyi</p><p class="r">Baris penyanyi kedua</p><p>Baris berikutnya</p></div>
+<div class="dim"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="title">Lyrics. <i>pick the voice.</i></div>
+<div class="cap">Source</div>
+<div class="chips">
+<div class="chip on">BetterLyrics <span class="b">WORD</span></div>
+<div class="chip glass">KuGou <span class="b">WORD</span></div>
+<div class="chip glass">LrcLib <span class="b">LINE</span></div>
+<div class="chip glass">YouTube <span class="b">LINE</span></div>
+<div class="chip glass"><svg class="i" style="width:14px;height:14px"><use href="#search"/></svg>Search</div>
+</div>
+<div class="cap">Display</div>
+<div class="seg" style="margin:0 4px"><div class="on">Original</div><div>Translate</div><div>Romanize</div><div>AI</div></div>
+<div class="cap">Timing</div>
+<div class="card glass">
+<div class="item"><svg class="i muted"><use href="#clock"/></svg><div class="sl"><div class="tr"></div><div class="fb" style="left:50%;width:12%"></div><div class="kn" style="left:calc(62% - 7px)"></div></div><div class="pct">+250 ms</div></div><div class="sep"></div>
+<div class="item"><svg class="i muted"><use href="#wave"/></svg><span class="t">Vocal sync<span class="sub">Auto offset from the singing</span></span><div class="sw on"></div></div>
+</div>
+<div style="display:flex;gap:10px;margin-top:14px">
+<div class="chip glass" style="flex:1;justify-content:center;padding:12px"><svg class="i" style="width:16px;height:16px"><use href="#refetch"/></svg>Refetch</div>
+<div class="chip glass" style="flex:1;justify-content:center;padding:12px"><svg class="i" style="width:16px;height:16px"><use href="#edit"/></svg>Edit</div>
+<div class="chip glass" style="flex:1;justify-content:center;padding:12px"><svg class="i" style="width:16px;height:16px"><use href="#copy"/></svg>Copy</div>
+</div>
+</div></div></div>
+</body></html>
