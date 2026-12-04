@@ -68,7 +68,7 @@ data class GitHubRelease(
                         BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
                 }
             val preferredNames =
-                PREFERRED_APK_NAMES + listOf("versa-$version.apk", "Versa-$version.apk", "metrolist-android-$version.apk")
+                PREFERRED_APK_NAMES + listOf("Versa-v$version.apk", "versa-$version.apk", "Versa-$version.apk", "metrolist-android-$version.apk")
             return preferredNames.firstNotNullOfOrNull { preferred ->
                 candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
             }
