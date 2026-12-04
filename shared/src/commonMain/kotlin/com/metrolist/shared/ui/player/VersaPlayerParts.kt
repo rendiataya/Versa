@@ -962,38 +962,88 @@ fun VersaInterludeDots(
     }
 }
 
-/** Word timings for a line: syllables of one word are joined ("rin"+"du" → "rindu"). */
+/** Scripts written without spaces (Japanese, Chinese, Korean syllables, Thai): timed per character. */
+fun Char.isVersaNoSpaceScript(): Boolean =
+    this.code in 0x3040..0x30FF || // hiragana, katakana
+        this.code in 0x3400..0x4DBF || // CJK ext A
+        this.code in 0x4E00..0x9FFF || // CJK ideographs
+        this.code in 0xF900..0xFAFF ||
+        this.code in 0xFF66..0xFF9F || // half-width katakana
+        this.code in 0xAC00..0xD7AF || // hangul
+        this.code in 0x0E00..0x0E7F // thai
+
+/**
+ * Word timings for a line. Each unit carries its own trailing space, so units can be laid out
+ * with no extra gap. Latin syllables of one word are joined ("rin"+"du" → "rindu"); scripts
+ * without spaces (Japanese, Chinese, Korean, Thai) stay per character / syllable as timed.
+ * Without provider timings, Latin splits by word and those scripts by character.
+ */
 fun versaWordTimes(
     entry: LyricsEntry,
     endMs: Long,
 ): List<Triple<String, Long, Long>> {
     val timed = entry.words?.filter { it.text.isNotBlank() }.orEmpty()
     if (timed.isNotEmpty()) {
-        val out = mutableListOf<Triple<String, Long, Long>>()
+        data class U(
+            var text: String,
+            val start: Long,
+            var end: Long,
+            var cjk: Boolean,
+        )
+        val units = mutableListOf<U>()
         var joinNext = false
         for (w in timed) {
+            val t = w.text.trim()
             val s = (w.startTime * 1000).toLong()
             val e = (w.endTime * 1000).toLong()
-            if (joinNext && out.isNotEmpty()) {
-                val last = out.removeAt(out.lastIndex)
-                out += Triple(last.first + w.text.trim(), last.second, e)
+            val cjk = t.any { it.isVersaNoSpaceScript() }
+            val last = units.lastOrNull()
+            if (joinNext && last != null && !cjk && !last.cjk) {
+                last.text += t
+                last.end = e
             } else {
-                out += Triple(w.text.trim(), s, e)
+                units += U(t, s, e, cjk)
             }
-            joinNext = !w.hasTrailingSpace && !w.text.endsWith(" ")
+            val spaced = w.hasTrailingSpace || w.text.endsWith(" ")
+            joinNext = !spaced
+            if (spaced && !cjk) units.last().text += " "
         }
-        val last = out.lastOrNull()?.third ?: return out
-        if (last <= endMs || last <= entry.time) return out
-        val k = (endMs - entry.time).toDouble() / (last - entry.time)
+        val out = units.map { Triple(it.text, it.start, it.end) }
+        val lastEnd = out.lastOrNull()?.third ?: return out
+        if (lastEnd <= endMs || lastEnd <= entry.time) return out
+        val k = (endMs - entry.time).toDouble() / (lastEnd - entry.time)
         return out.map { (w, s, e) -> Triple(w, entry.time + ((s - entry.time) * k).toLong(), entry.time + ((e - entry.time) * k).toLong()) }
     }
-    val parts = entry.text.split(' ').filter { it.isNotBlank() }
-    val total = parts.sumOf { it.length + 1 }.coerceAtLeast(1)
+    // No provider timings: tokens are Latin words (with their space) or single CJK/Thai characters.
+    val tokens = mutableListOf<String>()
+    val buf = StringBuilder()
+    fun flush() {
+        if (buf.isNotEmpty()) tokens += buf.toString()
+        buf.clear()
+    }
+    for (c in entry.text) {
+        when {
+            c.isVersaNoSpaceScript() -> {
+                flush()
+                tokens += c.toString()
+            }
+            c == ' ' -> {
+                buf.append(' ')
+                flush()
+            }
+            else -> {
+                buf.append(c)
+            }
+        }
+    }
+    flush()
+    val parts = tokens.filter { it.isNotBlank() }
+    val total = parts.sumOf { it.trim().length.coerceAtLeast(1) }.coerceAtLeast(1)
     var acc = 0
     val span = (endMs - entry.time).coerceAtLeast(1L)
     return parts.map { w ->
         val s = entry.time + span * acc / total
-        acc += w.length + 1
+        acc += w.trim().length.coerceAtLeast(1)
         Triple(w, s, entry.time + span * acc / total)
     }
 }
@@ -1029,9 +1079,9 @@ fun VersaKaraokeLine(
         modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement =
             if (secondVoice) {
-                Arrangement.spacedBy(size.value.times(0.28f).dp, Alignment.End)
+                Arrangement.spacedBy(0.dp, Alignment.End) // units carry their own spaces
             } else {
-                Arrangement.spacedBy(size.value.times(0.28f).dp)
+                Arrangement.spacedBy(0.dp)
             },
     ) {
         words.forEach { (w, s, e) ->

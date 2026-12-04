@@ -1,5 +1,7 @@
 package com.metrolist.android.playback
 
+import com.metrolist.shared.ui.player.isVersaNoSpaceScript
+
 import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Context
@@ -302,17 +304,19 @@ private fun compactChunk(): Triple<String, Long, Long>? {
     val chunks = mutableListOf<Pair<String, Long>>()
     var text = ""
     var at = words.first().second
+    // Units carry their own spaces; CJK / Thai characters count double because they are wide.
+    fun width(s: String) = s.sumOf { if (it.isVersaNoSpaceScript()) 2 else 1 }
     for ((w, t) in words) {
-        if (text.isNotEmpty() && text.length + 1 + w.length > 34) {
-            chunks += text to at
+        if (text.isNotEmpty() && width(text) + width(w) > 34) {
+            chunks += text.trim() to at
             text = w
             at = t
         } else {
             if (text.isEmpty()) at = t
-            text = if (text.isEmpty()) w else "$text $w"
+            text += w
         }
     }
-    if (text.isNotEmpty()) chunks += text to at
+    if (text.isNotBlank()) chunks += text.trim() to at
     val ci = chunks.indexOfLast { it.second <= pos }.coerceAtLeast(0)
     val cEnd = chunks.getOrNull(ci + 1)?.second ?: end
     islandChunkWords = timedWords.filter { it.second >= chunks[ci].second && it.second < cEnd }
@@ -475,7 +479,10 @@ private fun LyricIsland(
                 target = state.chunk?.first ?: state.line ?: state.next ?: state.title,
                 modifier = Modifier.alpha(compactAlpha).align(Alignment.CenterStart).fillMaxWidth(),
             ) { text ->
-                val words = text.split(' ').filter { it.isNotBlank() }
+                // Spaced scripts split by word; Japanese / Chinese / Korean / Thai by character.
+                val spaced = text.contains(' ')
+                val words = if (spaced) text.split(' ').filter { it.isNotBlank() } else text.map { it.toString() }
+                val joiner = if (spaced) " " else ""
                 val leftShare = leftWidth.value / (leftWidth.value + rightWidth.value).coerceAtLeast(1f)
                 var cut = 0
                 if (words.size > 1 && leftWidth > 24.dp) {
@@ -486,8 +493,8 @@ private fun LyricIsland(
                         cut++
                     }
                 }
-                val left = words.take(cut).joinToString(" ")
-                val right = words.drop(cut).joinToString(" ")
+                val left = words.take(cut).joinToString(joiner)
+                val right = words.drop(cut).joinToString(joiner)
                 // Same size everywhere; the sung part fills in from left to right.
                 val chunk = state.chunk?.takeIf { it.first == text }
                 val chunkWords = islandChunkWords
