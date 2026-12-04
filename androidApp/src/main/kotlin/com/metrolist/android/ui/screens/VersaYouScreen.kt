@@ -156,7 +156,7 @@ fun VersaYouScreen(
             }
             Spacer(Modifier.height(14.dp))
             var showPulse by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-            VersaPulseCard(Modifier.padding(horizontal = 16.dp)) { showPulse = true }
+            if (versaPulseMonth() != null) VersaPulseCard(Modifier.padding(horizontal = 16.dp)) { showPulse = true }
             if (showPulse) VersaPulseDialog { showPulse = false }
             Spacer(Modifier.height(16.dp))
 

@@ -75,11 +75,21 @@ data class VersaPulseData(
     val topArtistImage: String?,
 )
 
-/** Which month the Pulse covers right now (previous one during the first 7 days). */
-fun versaPulseMonth(today: LocalDate = LocalDate.now()): LocalDate = if (today.dayOfMonth <= 7) today.minusMonths(1).withDayOfMonth(1) else today.withDayOfMonth(1)
+/**
+ * The month the Pulse covers, or null when it is not Pulse time. It opens 3 days before a month
+ * ends and stays until the 3rd of the next one: February's Pulse runs 25 Feb â 3 Mar.
+ */
+fun versaPulseMonth(today: LocalDate = LocalDate.now()): LocalDate? {
+    val lastDay = today.lengthOfMonth()
+    return when {
+        today.dayOfMonth >= lastDay - 3 -> today.withDayOfMonth(1)
+        today.dayOfMonth <= 3 -> today.minusMonths(1).withDayOfMonth(1)
+        else -> null
+    }
+}
 
 suspend fun loadVersaPulse(database: MusicDatabase): VersaPulseData {
-    val month = versaPulseMonth()
+    val month = versaPulseMonth() ?: LocalDate.now().withDayOfMonth(1)
     val from = month.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val endDay = month.plusMonths(1)
     val to = minOf(endDay.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), System.currentTimeMillis())
@@ -111,7 +121,7 @@ fun VersaPulseCard(
     modifier: Modifier = Modifier,
     onOpen: () -> Unit,
 ) {
-    val month = remember { versaPulseMonth().month.getDisplayName(TextStyle.FULL, if (vt("en", "id") == "id") Locale("id") else Locale.ENGLISH) }
+    val month = remember { (versaPulseMonth() ?: LocalDate.now()).month.getDisplayName(TextStyle.FULL, if (vt("en", "id") == "id") Locale("id") else Locale.ENGLISH) }
     Row(
         modifier
             .fillMaxWidth()

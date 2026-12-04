@@ -513,9 +513,9 @@ fun HomeScreen(
     var showPulse by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val today = java.time.LocalDate.now()
-        val key = versaPulseMonth(today).toString()
+        val key = versaPulseMonth(today)?.toString()
         val prefs = pulseContext.getSharedPreferences("versa", android.content.Context.MODE_PRIVATE)
-        if (today.dayOfMonth <= 7 && prefs.getString("pulse_seen", null) != key) {
+        if (key != null && prefs.getString("pulse_seen", null) != key) {
             kotlinx.coroutines.delay(1_500)
             prefs.edit().putString("pulse_seen", key).apply()
             showPulse = true
