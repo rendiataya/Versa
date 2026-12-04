@@ -31,10 +31,19 @@ object FloatingLyricsBridge {
     var positionProvider: () -> Long = { 0L }
     var controls: FloatingLyricsControls? = null
 
+    // Versa: the user's lyric offset for the current song (ms), same as the player uses.
+    var lyricsOffsetProvider: () -> Long = { 0L }
+
+    /** Lyric time: exactly the clock the player's lyrics use (live position + auto / user offset). */
+    fun lyricClock(): Long {
+        val p = positionProvider()
+        return p + (com.metrolist.shared.playback.VersaVocal.autoOffset(p) ?: lyricsOffsetProvider())
+    }
+
     private fun currentIndex(): Int {
         val entries = lyrics.value
         if (entries.isEmpty()) return -1
-        val position = positionProvider()
+        val position = lyricClock()
         return entries.indexOfLast { it.time <= position && it.text.isSung() }
     }
 

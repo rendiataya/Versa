@@ -1363,7 +1363,7 @@ fun versaVoiceOf(
  * detector misses the voice it still finishes by [endMs]; without vocal data it is plain time.
  */
 @Composable
-private fun rememberVocalPacedClock(
+fun rememberVocalPacedClock(
     entry: LyricsEntry,
     endMs: Long,
     base: () -> Long,

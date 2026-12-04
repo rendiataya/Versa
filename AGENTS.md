@@ -178,7 +178,9 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   Display card (translation + romanize switches), Timing card (offset slider + vocal sync). Romanization
   and translation show small under each Versa lyric line (`VersaLyricExtras`); translation falls back
   to keyless Google Translate. Japanese kanji always get a small katakana reading above them
-  (`VersaFurigana` -> `LyricsEntry.rubies`). This last batch is not compiled yet.
+  (`VersaFurigana` -> `LyricsEntry.rubies`). This last batch is not compiled yet. Lyric Orbit uses
+  the player's exact lyric clock (`FloatingLyricsBridge.lyricClock()`: live position + auto/user offset)
+  and the singing-paced fill; its left/right split is measured so no word is clipped away.
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 

@@ -413,6 +413,7 @@ class PlayerViewModel(
             }.launchIn(viewModelScope)
 
         com.metrolist.shared.state.FloatingLyricsBridge.positionProvider = { playerConnection.currentPositionMs() }
+        com.metrolist.shared.state.FloatingLyricsBridge.lyricsOffsetProvider = { _uiState.value.lyricsOffsetMs.toLong() }
         com.metrolist.shared.state.FloatingLyricsBridge.controls =
             object : com.metrolist.shared.state.FloatingLyricsControls {
                 override fun togglePlayPause() = this@PlayerViewModel.togglePlayPause()

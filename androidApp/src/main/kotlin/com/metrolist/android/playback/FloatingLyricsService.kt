@@ -264,13 +264,14 @@ private data class IslandSnapshot(
     val durationMs: Long,
     val isPlaying: Boolean,
     val isLiked: Boolean,
+    val entry: Pair<com.metrolist.shared.model.LyricsEntry, Long>? = null,
 )
 
 private fun snapshot() =
     IslandSnapshot(
         line = FloatingLyricsBridge.currentLine(),
         chunk = compactChunk(),
-        interlude = com.metrolist.shared.ui.player.versaInInterlude(FloatingLyricsBridge.lyrics.value, FloatingLyricsBridge.positionProvider()),
+        interlude = com.metrolist.shared.ui.player.versaInInterlude(FloatingLyricsBridge.lyrics.value, FloatingLyricsBridge.lyricClock()),
         next = FloatingLyricsBridge.nextLine(),
         title = FloatingLyricsBridge.title.value,
         artist = FloatingLyricsBridge.artist.value,
@@ -279,6 +280,7 @@ private fun snapshot() =
         durationMs = FloatingLyricsBridge.durationMs.value,
         isPlaying = FloatingLyricsBridge.isPlaying.value,
         isLiked = FloatingLyricsBridge.isLiked.value,
+        entry = islandEntry,
     )
 
 /**
@@ -287,16 +289,22 @@ private fun snapshot() =
  * otherwise spread evenly over the line's duration.
  */
 /** Word timings of the chunk the island shows, so its fill follows each sung word. */
+@Volatile private var islandEntry: Pair<com.metrolist.shared.model.LyricsEntry, Long>? = null
+
 @Volatile private var islandChunkWords: List<Triple<String, Long, Long>> = emptyList()
 
 private fun compactChunk(): Triple<String, Long, Long>? {
     val entries = FloatingLyricsBridge.lyrics.value
     if (entries.isEmpty()) return null
-    val pos = FloatingLyricsBridge.positionProvider()
+    val pos = FloatingLyricsBridge.lyricClock()
     val idx = entries.indexOfLast { it.time <= pos && com.metrolist.shared.ui.player.versaIsSung(it.text) }
-    if (idx < 0) return null
+    if (idx < 0) {
+        islandEntry = null
+        return null
+    }
     val e = entries[idx]
     val end = com.metrolist.shared.ui.player.versaLineEnd(entries, idx)
+    islandEntry = e to end
     // Shared word timings: syllables joined ("rin"+"du" = "rindu"), line end not stretched over gaps.
     val timedWords = com.metrolist.shared.ui.player.versaWordTimes(e, end)
     val words = timedWords.map { it.first to it.second }
@@ -351,10 +359,11 @@ private fun LyricIsland(
         }
     }
     // Smooth clock between the 60ms snapshots, read only while drawing.
-    val islandClock = com.metrolist.shared.ui.player.rememberSmoothClock(state.positionMs, state.isPlaying) {
-        val p = FloatingLyricsBridge.positionProvider()
-        p + (com.metrolist.shared.playback.VersaVocal.autoOffset(p) ?: 0L)
-    }
+    // Same clock as the player's lyrics (live position + auto / user offset) and, for lines
+    // without word timings, the same singing-paced fill.
+    val baseClock = com.metrolist.shared.ui.player.rememberSmoothClock(state.positionMs, state.isPlaying) { FloatingLyricsBridge.lyricClock() }
+    val paced = state.entry?.takeIf { it.first.words.isNullOrEmpty() }
+    val islandClock = if (paced != null) com.metrolist.shared.ui.player.rememberVocalPacedClock(paced.first, paced.second, baseClock) else baseClock
     val springy = spring<androidx.compose.ui.unit.Dp>(dampingRatio = 0.62f, stiffness = 380f)
     // The window is 92% of the screen wide (4% margin each side); the island moves inside it.
     val screenWidth = (camera.screenWidthPx / camera.density).dp
@@ -486,15 +495,32 @@ private fun LyricIsland(
                 val spaced = text.contains(' ')
                 val words = if (spaced) text.split(' ').filter { it.isNotBlank() } else text.map { it.toString() }
                 val joiner = if (spaced) " " else ""
-                val leftShare = leftWidth.value / (leftWidth.value + rightWidth.value).coerceAtLeast(1f)
+                // Versa: split by real text width, so a word never hides behind the clipped left
+                // side ("oh asmara" used to show as "oh"). The text shrinks a little if it still
+                // does not fit, instead of dropping words.
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val leftPx = with(density) { leftWidth.toPx() }
+                val rightPx = with(density) { rightWidth.toPx() }
+                fun widthOf(s: String, size: Float): Float =
+                    if (s.isEmpty()) 0f else measurer.measure(s, androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = FontWeight.SemiBold), softWrap = false, maxLines = 1).size.width.toFloat()
+                var fontSize = 12f
                 var cut = 0
-                if (words.size > 1 && leftWidth > 24.dp) {
-                    var acc = 0
-                    val target = text.length * leftShare
-                    while (cut < words.size - 1 && acc + words[cut].length / 2f < target) {
-                        acc += words[cut].length + 1
-                        cut++
+                while (true) {
+                    cut = 0
+                    if (words.size > 1 && leftWidth > 24.dp) {
+                        // as many words on the left as fit, but keep the halves balanced
+                        while (cut < words.size - 1) {
+                            val l = widthOf(words.take(cut + 1).joinToString(joiner), fontSize)
+                            val r = widthOf(words.drop(cut + 1).joinToString(joiner), fontSize)
+                            if (l > leftPx || l > r + rightPx * 0.25f) break
+                            cut++
+                        }
                     }
+                    val l = widthOf(words.take(cut).joinToString(joiner), fontSize)
+                    val r = widthOf(words.drop(cut).joinToString(joiner), fontSize)
+                    if ((l <= leftPx && r <= rightPx) || fontSize <= 9f) break
+                    fontSize -= 0.5f
                 }
                 val left = words.take(cut).joinToString(joiner)
                 val right = words.drop(cut).joinToString(joiner)
@@ -515,7 +541,7 @@ private fun LyricIsland(
                 val leftFrac = if (left.isEmpty()) 0f else (left.length + 1f) / (text.length + 1f)
                 val leftP = { if (leftFrac <= 0f) 1f else (pOf() / leftFrac).coerceIn(0f, 1f) }
                 val rightP = { if (leftFrac >= 1f) 1f else ((pOf() - leftFrac) / (1f - leftFrac)).coerceIn(0f, 1f) }
-                val style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                val style = androidx.compose.ui.text.TextStyle(fontSize = fontSize.sp, fontWeight = FontWeight.SemiBold)
                 Box(Modifier.fillMaxWidth()) {
                     if (left.isNotEmpty()) {
                         Box(Modifier.padding(start = leftStart).width(leftWidth), contentAlignment = Alignment.CenterEnd) {
