@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Versa — Player ··· Menu Concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #151517; color: #F4F3EE; padding: 36px 40px 44px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex; gap: 34px; width: max-content; align-items: flex-start;
+  }
+  .fig { width: 390px; }
+  .fig > h2 { font-size: 20px; font-weight: 800; }
+  .fig > h2 small { display: block; font-size: 12px; font-weight: 500; opacity: .55; margin-top: 4px; line-height: 1.35; }
+  .fig > h2 { margin-bottom: 16px; }
+  .row { display: flex; align-items: center; }
+  .col { display: flex; flex-direction: column; }
+  .muted { opacity: .55; }
+  .ms { font-family: 'Material Symbols Outlined'; font-variation-settings: 'wght' 300, 'FILL' 0, 'GRAD' 0, 'opsz' 24; font-size: 21px; line-height: 1; }
+  .ms.fill { font-variation-settings: 'wght' 400, 'FILL' 1, 'GRAD' 0, 'opsz' 24; }
+  .cap { font-size: 9.5px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; color: rgba(244,243,238,.5); }
+  .eyebrow { font-size: 9.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #C9B8FF; }
+  .glass { background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.035)); border: 1px solid rgba(255,255,255,.09); border-top-color: rgba(255,255,255,.22); }
+  .card { border-radius: 24px; padding: 4px 10px; }
+  .item { display: flex; align-items: center; gap: 14px; padding: 12px 8px; font-size: 14.5px; font-weight: 600; }
+  .item .t { flex: 1; }
+  .item .sub { display: block; font-size: 11px; font-weight: 500; opacity: .5; margin-top: 1px; }
+  .sep { height: 1px; margin-left: 52px; background: rgba(255,255,255,.06); }
+  .phone { width: 390px; height: 900px; border-radius: 40px; overflow: hidden; position: relative; background: #08080A; flex: none; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 34px 34px 0 0; background: rgba(20,18,28,.97); border: 1px solid rgba(255,255,255,.1); border-bottom: 0; padding: 10px 18px 0; display: flex; flex-direction: column; gap: 2px; }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); align-self: center; margin: 2px 0 12px; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(transparent, rgba(20,18,28,.98)); pointer-events: none; }
+  .hdr { display: flex; align-items: center; gap: 14px; padding: 2px 2px 12px; }
+  .coverwrap { width: 76px; height: 76px; display: grid; place-items: center; position: relative; flex: none; }
+  .halo { position: absolute; width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle, rgba(201,184,255,.38), transparent 70%); }
+  .cover { width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(135deg,#7B2FF7,#00C2FF); border: 1px solid rgba(255,255,255,.2); position: relative; overflow: hidden; }
+  .cover:after { content: ''; position: absolute; inset: 0; background: radial-gradient(70px 70px at 25% 20%, rgba(255,255,255,.35), transparent 60%); }
+  .hdr .title { font-size: 17.5px; font-weight: 800; line-height: 1.15; }
+  .hdr .artist { font-size: 12.5px; font-weight: 500; color: rgba(244,243,238,.55); margin-top: 2px; }
+  .circle { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-top-color: rgba(255,255,255,.3); }
+  .circle.liked { color: #FF6F8A; }
+  .tiles { display: flex; gap: 10px; padding: 4px 2px 2px; }
+  .tile { flex: 1; border-radius: 20px; padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; text-align: center; }
+  .tile .ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(201,184,255,.24), rgba(255,255,255,.06)); color: #E6DEFF; }
+  .volume { margin: 10px 2px 4px; border-radius: 24px; padding: 13px 16px 6px; }
+  .volume .top { display: flex; align-items: center; justify-content: space-between; }
+  .volume .pct { color: #C9B8FF; font-size: 12px; font-weight: 800; }
+  .slider { position: relative; height: 20px; margin: 4px 2px 0; display: flex; align-items: center; }
+  .track { height: 4px; border-radius: 2px; width: 100%; background: rgba(255,255,255,.14); }
+  .fillbar { position: absolute; left: 0; height: 4px; border-radius: 2px; background: #C9B8FF; }
+  .knob { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: #F4F3EE; box-shadow: 0 0 12px rgba(201,184,255,.65); }
+  .caprow { padding: 12px 6px 6px; }
+  .sec { margin-bottom: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; }
+  .bgplayer { position: absolute; inset: 0; padding: 60px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .bgplayer .big { width: 210px; height: 210px; border-radius: 24px; background: linear-gradient(135deg,#7B2FF7,#00C2FF); box-shadow: 0 30px 80px rgba(123,47,247,.45); }
+  .bgplayer .huge { font-size: 46px; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+  .bgplayer .sub { color: #C9B8FF; font-style: italic; font-weight: 600; font-size: 16px; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(420px 420px at 8% 22%, rgba(123,47,247,.5), transparent 70%), radial-gradient(380px 340px at 92% 4%, rgba(0,194,255,.28), transparent 70%); }
+  /* concept B */
+  .circrow { display: flex; justify-content: space-between; padding: 6px 8px 4px; }
+  .circbtn { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 76px; font-size: 10px; font-weight: 700; text-align: center; }
+  .circbtn .c { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-top-color: rgba(255,255,255,.3); color: #E6DEFF; }
+  .volrow { display: flex; align-items: center; gap: 12px; padding: 12px 8px; }
+  .volrow .slider { flex: 1; margin: 0; }
+  /* concept C */
+  .hero { display: flex; gap: 16px; align-items: center; padding: 4px 4px 14px; }
+  .hero .coverwrap { width: 96px; height: 96px; }
+  .hero .halo { width: 96px; height: 96px; }
+  .hero .cover { width: 82px; height: 82px; border-radius: 24px; }
+  .hero .title { font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  .hero .artist { font-size: 12.5px; color: rgba(244,243,238,.55); margin-top: 4px; }
+  .tilecol { flex: 1; border-radius: 18px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; text-align: center; }
+  .tilecol .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 18px; }
+  .rowicon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #F4F3EE; flex: none; }
+  .rowicon .ms { font-size: 17px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ A · implemented ============================ -->
+<div class="fig">
+  <h2>A · Versa Glass <small>Versi yang sekarang dipasang: header cover + halo, tile aksi, kartu volume, section bergaris</small></h2>
+  <div class="phone">
+    <div class="glow"></div>
+    <div class="bgplayer">
+      <div class="big"></div>
+      <div class="huge">Membasuh.</div>
+      <div class="sub">Hindia · Rara Sekar</div>
+    </div>
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+
+      <div class="hdr">
+        <div class="coverwrap"><div class="halo"></div><div class="cover"></div></div>
+        <div class="col" style="flex:1">
+          <div class="eyebrow">Now playing</div>
+          <div class="title">Membasuh</div>
+          <div class="artist">Hindia, Rara Sekar</div>
+        </div>
+        <div class="circle liked"><span class="ms fill">favorite</span></div>
+      </div>
+
+      <div class="caprow"><div class="cap">Quick actions</div></div>
+      <div class="tiles">
+        <div class="tile glass"><div class="ic"><span class="ms">sensors</span></div>Start radio</div>
+        <div class="tile glass"><div class="ic"><span class="ms">playlist_add</span></div>Add to playlist</div>
+        <div class="tile glass"><div class="ic"><span class="ms">share</span></div>Share</div>
+      </div>
+
+      <div class="volume glass">
+        <div class="top"><div class="cap">Volume</div><div class="pct">62%</div></div>
+        <div class="slider">
+          <div class="track"></div>
+          <div class="fillbar" style="width:62%"></div>
+          <div class="knob" style="left:calc(62% - 7px)"></div>
+        </div>
+      </div>
+
+      <div class="caprow"><div class="cap">More</div></div>
+      <div class="card glass sec">
+        <div class="item"><span class="ms muted">bedtime</span><span class="t">Sleep timer<span class="sub">58:12 left</span></span></div>
+      </div>
+
+      <div class="caprow"><div class="cap">About this song</div></div>
+      <div class="card glass sec">
+        <div class="item"><span class="ms muted">person</span><span class="t">Go to artist<span class="sub">Rara Sekar</span></span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">album</span><span class="t">Go to album<span class="sub">Kalah Bertaruh</span></span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">info</span><span class="t">Song details</span></div>
+      </div>
+
+      <div class="caprow"><div class="cap">Song options</div></div>
+      <div class="card glass sec">
+        <div class="item"><span class="ms muted">download</span><span class="t">Download</span></div>
+      </div>
+      <div class="fade"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ B · compact ============================ -->
+<div class="fig">
+  <h2>B · Versa Compact <small>Tanpa caption, aksi jadi tombol bulat, volume satu baris — menu lebih pendek</small></h2>
+  <div class="phone">
+    <div class="glow"></div>
+    <div class="bgplayer">
+      <div class="big"></div>
+      <div class="huge">Membasuh.</div>
+      <div class="sub">Hindia · Rara Sekar</div>
+    </div>
+    <div class="dim"></div>
+    <div class="sheet" style="padding-top:10px">
+      <div class="grab"></div>
+
+      <div class="hdr">
+        <div class="coverwrap"><div class="halo"></div><div class="cover"></div></div>
+        <div class="col" style="flex:1">
+          <div class="title">Membasuh</div>
+          <div class="artist">Hindia, Rara Sekar · Kalah Bertaruh</div>
+        </div>
+        <div class="circle liked"><span class="ms fill">favorite</span></div>
+      </div>
+
+      <div class="circrow">
+        <div class="circbtn"><div class="c"><span class="ms">sensors</span></div>Radio</div>
+        <div class="circbtn"><div class="c"><span class="ms">playlist_add</span></div>Playlist</div>
+        <div class="circbtn"><div class="c"><span class="ms">share</span></div>Share</div>
+        <div class="circbtn"><div class="c"><span class="ms">download</span></div>Download</div>
+      </div>
+
+      <div class="card glass sec" style="margin-top:8px">
+        <div class="volrow">
+          <span class="ms muted">volume_up</span>
+          <div class="slider"><div class="track"></div><div class="fillbar" style="width:62%"></div><div class="knob" style="left:calc(62% - 7px)"></div></div>
+          <div class="pct" style="color:#C9B8FF;font-size:11px;font-weight:800">62%</div>
+        </div>
+        <div class="sep" style="margin-left:8px"></div>
+        <div class="item"><span class="ms muted">bedtime</span><span class="t">Sleep timer<span class="sub">58:12 left</span></span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">person</span><span class="t">Go to artist<span class="sub">Rara Sekar</span></span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">album</span><span class="t">Go to album<span class="sub">Kalah Bertaruh</span></span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">info</span><span class="t">Song details</span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">equalizer</span><span class="t">Equalizer</span></div>
+        <div class="sep"></div>
+        <div class="item"><span class="ms muted">speed</span><span class="t">Playback speed<span class="sub">1.0×</span></span></div>
+        <div class="sep"></div>
+        <div class="item" style="color:#FF6F8A"><span class="ms">thumb_down</span><span class="t">Dislike song</span></div>
+      </div>
+      <div class="fade"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ C · editorial ============================ -->
+<div class="fig">
+  <h2>C · Versa Editorial <small>Cover besar + judul hero, tile warna seperti menu lagu, kartu ringkas</small></h2>
+  <div class="phone">
+    <div class="glow"></div>
+    <div class="bgplayer">
+      <div class="big"></div>
+      <div class="huge">Membasuh.</div>
+      <div class="sub">Hindia · Rara Sekar</div>
+    </div>
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+
+      <div class="hero">
+        <div class="coverwrap"><div class="halo" style="background:radial-gradient(circle,rgba(201,184,255,.5),transparent 70%)"></div><div class="cover"></div></div>
+        <div class="col" style="flex:1">
+          <div class="eyebrow" style="margin-bottom:4px">Now playing</div>
+          <div class="title">Membasuh</div>
+          <div class="artist">Hindia, Rara Sekar</div>
+        </div>
+        <div class="circle liked"><span class="ms fill">favorite</span></div>
+      </div>
+
+      <div class="tiles" style="padding:0 2px">
+        <div class="tilecol glass"><div class="ic" style="background:linear-gradient(135deg,#7B2FF7,#00C2FF)"><span class="ms">sensors</span></div>Radio</div>
+        <div class="tilecol glass"><div class="ic" style="background:linear-gradient(135deg,#FF6F61,#6B5B95)"><span class="ms">playlist_add</span></div>Playlist</div>
+        <div class="tilecol glass"><div class="ic" style="background:linear-gradient(135deg,#3A7BD5,#00D2FF)"><span class="ms">share</span></div>Share</div>
+        <div class="tilecol glass"><div class="ic" style="background:linear-gradient(135deg,#11998E,#0B486B)"><span class="ms">download</span></div>Download</div>
+      </div>
+
+      <div class="volume glass" style="margin-top:10px">
+        <div class="top"><div class="cap">Volume</div><div class="pct">62%</div></div>
+        <div class="slider"><div class="track"></div><div class="fillbar" style="width:62%"></div><div class="knob" style="left:calc(62% - 7px)"></div></div>
+      </div>
+
+      <div class="caprow"><div class="cap">About this song</div></div>
+      <div class="card glass sec">
+        <div class="item"><div class="rowicon" style="background:linear-gradient(135deg,#11998E,#0B486B)"><span class="ms">person</span></div><span class="t">Go to artist<span class="sub">Rara Sekar</span></span><span class="ms muted" style="font-size:16px">chevron_right</span></div>
+        <div class="sep" style="margin-left:52px"></div>
+        <div class="item"><div class="rowicon" style="background:linear-gradient(135deg,#F7971E,#FF512F)"><span class="ms">album</span></div><span class="t">Go to album<span class="sub">Kalah Bertaruh</span></span><span class="ms muted" style="font-size:16px">chevron_right</span></div>
+        <div class="sep" style="margin-left:52px"></div>
+        <div class="item"><div class="rowicon glass"><span class="ms">info</span></div><span class="t">Song details</span></div>
+      </div>
+
+      <div class="caprow"><div class="cap">Playback</div></div>
+      <div class="card glass sec">
+        <div class="item"><div class="rowicon" style="background:linear-gradient(135deg,#7B2FF7,#FF3D7F)"><span class="ms">equalizer</span></div><span class="t">Equalizer<span class="sub">Versa Prism</span></span></div>
+        <div class="sep" style="margin-left:52px"></div>
+        <div class="item"><div class="rowicon" style="background:linear-gradient(135deg,#3A7BD5,#00D2FF)"><span class="ms">speed</span></div><span class="t">Speed &amp; pitch<span class="sub">1.0×</span></span></div>
+      </div>
+      <div class="fade"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
