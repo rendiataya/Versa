@@ -13,12 +13,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Add: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Add",
-            pathData = "M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z",
-        )
-    }
+    val Add: ImageVector by lazy { VersaLineIcons.icon("add", filled = false, name = "Filled.Add") }
 
     val Album: ImageVector by lazy {
         materialSymbol(
@@ -62,12 +57,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Check: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Check",
-            pathData = "M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z",
-        )
-    }
+    val Check: ImageVector by lazy { VersaLineIcons.icon("check", filled = false, name = "Filled.Check") }
 
     val ChevronLeft: ImageVector by lazy {
         materialSymbol(
@@ -76,12 +66,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val ChevronRight: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.ChevronRight",
-            pathData = "M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z",
-        )
-    }
+    val ChevronRight: ImageVector by lazy { VersaLineIcons.icon("chevronRight", filled = false, name = "Filled.ChevronRight") }
 
     val Clear: ImageVector by lazy {
         materialSymbol(
@@ -90,12 +75,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Close: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Close",
-            pathData = "m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z",
-        )
-    }
+    val Close: ImageVector by lazy { VersaLineIcons.icon("close", filled = false, name = "Filled.Close") }
 
     val ClosedCaption: ImageVector by lazy {
         materialSymbol(
@@ -118,12 +98,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Delete: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Delete",
-            pathData = "M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm80-160h80v-360h-80v360Zm160 0h80v-360h-80v360Z",
-        )
-    }
+    val Delete: ImageVector by lazy { VersaLineIcons.icon("delete", filled = false, name = "Filled.Delete") }
 
     val Devices: ImageVector by lazy {
         materialSymbol(
@@ -132,12 +107,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Download: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Download",
-            pathData = "M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z",
-        )
-    }
+    val Download: ImageVector by lazy { VersaLineIcons.icon("download", filled = false, name = "Filled.Download") }
 
     val DragHandle: ImageVector by lazy {
         materialSymbol(
@@ -167,19 +137,9 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Favorite: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Favorite",
-            pathData = "m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z",
-        )
-    }
+    val Favorite: ImageVector by lazy { VersaLineIcons.icon("heart", filled = true, name = "Filled.Favorite") }
 
-    val FavoriteBorder: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.FavoriteBorder",
-            pathData = "m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z",
-        )
-    }
+    val FavoriteBorder: ImageVector by lazy { VersaLineIcons.icon("heart", filled = false, name = "Filled.FavoriteBorder") }
 
     val Fullscreen: ImageVector by lazy {
         materialSymbol(
@@ -216,19 +176,9 @@ object MetrolistIconsFilled {
         )
     }
 
-    val History: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.History",
-            pathData = "M480-120q-138 0-240.5-91.5T122-440h82q14 104 92.5 172T480-200q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-69 0-129 32t-101 88h110v80H120v-240h80v94q51-64 124.5-99T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Zm112-192L440-464v-216h80v184l128 128-56 56Z",
-        )
-    }
+    val History: ImageVector by lazy { VersaLineIcons.icon("history", filled = false, name = "Filled.History") }
 
-    val Home: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Home",
-            pathData = "M160-120v-480l320-240 320 240v480H560v-280H400v280H160Z",
-        )
-    }
+    val Home: ImageVector by lazy { VersaLineIcons.icon("home", filled = true, name = "Filled.Home") }
 
     val HorizontalRule: ImageVector by lazy {
         materialSymbol(
@@ -251,12 +201,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val LibraryMusic: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.LibraryMusic",
-            pathData = "M500-360q42 0 71-29t29-71v-220h120v-80H560v220q-13-10-28-15t-32-5q-42 0-71 29t-29 71q0 42 29 71t71 29ZM320-240q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320ZM160-80q-33 0-56.5-23.5T80-160v-560h80v560h560v80H160Z",
-        )
-    }
+    val LibraryMusic: ImageVector by lazy { VersaLineIcons.icon("library", filled = true, name = "Filled.LibraryMusic") }
 
     val Link: ImageVector by lazy {
         materialSymbol(
@@ -265,12 +210,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Lyrics: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Lyrics",
-            pathData = "M240-400h160v-80H240v80Zm520-80q-50 0-85-35t-35-85q0-50 35-85t85-35q11 0 20.5 2t19.5 5v-207h160v80h-80v240q0 50-35 85t-85 35Zm-520-40h280v-80H240v80Zm0-120h280v-80H240v80Zm0 400L80-80v-720q0-33 23.5-56.5T160-880h440q33 0 56.5 23.5T680-800v17q-55 24-87.5 73.5T560-600q0 60 32.5 109.5T680-417v97q0 33-23.5 56.5T600-240H240Z",
-        )
-    }
+    val Lyrics: ImageVector by lazy { VersaLineIcons.icon("lyrics", filled = true, name = "Filled.Lyrics") }
 
     val Menu: ImageVector by lazy {
         materialSymbol(
@@ -279,19 +219,9 @@ object MetrolistIconsFilled {
         )
     }
 
-    val MoreHoriz: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.MoreHoriz",
-            pathData = "M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z",
-        )
-    }
+    val MoreHoriz: ImageVector by lazy { VersaLineIcons.icon("moreH", filled = false, name = "Filled.MoreHoriz") }
 
-    val MoreVert: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.MoreVert",
-            pathData = "M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z",
-        )
-    }
+    val MoreVert: ImageVector by lazy { VersaLineIcons.icon("moreV", filled = false, name = "Filled.MoreVert") }
 
     val Movie: ImageVector by lazy {
         materialSymbol(
@@ -321,19 +251,9 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Pause: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Pause",
-            pathData = "M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z",
-        )
-    }
+    val Pause: ImageVector by lazy { VersaLineIcons.icon("pause", filled = true, name = "Filled.Pause") }
 
-    val Person: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Person",
-            pathData = "M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Z",
-        )
-    }
+    val Person: ImageVector by lazy { VersaLineIcons.icon("person", filled = true, name = "Filled.Person") }
 
     val PersonAdd: ImageVector by lazy {
         materialSymbol(
@@ -356,12 +276,7 @@ object MetrolistIconsFilled {
         )
     }
 
-    val PlayArrow: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.PlayArrow",
-            pathData = "M320-200v-560l440 280-440 280Z",
-        )
-    }
+    val PlayArrow: ImageVector by lazy { VersaLineIcons.icon("play", filled = true, name = "Filled.PlayArrow") }
 
     val Podcasts: ImageVector by lazy {
         materialSymbol(
@@ -405,26 +320,11 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Repeat: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Repeat",
-            pathData = "M280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z",
-        )
-    }
+    val Repeat: ImageVector by lazy { VersaLineIcons.icon("repeat", filled = false, name = "Filled.Repeat") }
 
-    val RepeatOne: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.RepeatOne",
-            pathData = "M460-360v-180h-60v-60h120v240h-60ZM280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z",
-        )
-    }
+    val RepeatOne: ImageVector by lazy { VersaLineIcons.icon("repeatOne", filled = false, name = "Filled.RepeatOne") }
 
-    val Search: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Search",
-            pathData = "M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z",
-        )
-    }
+    val Search: ImageVector by lazy { VersaLineIcons.icon("search", filled = false, name = "Filled.Search") }
 
     val SearchOff: ImageVector by lazy {
         materialSymbol(
@@ -433,33 +333,13 @@ object MetrolistIconsFilled {
         )
     }
 
-    val Settings: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Settings",
-            pathData = "m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z",
-        )
-    }
+    val Settings: ImageVector by lazy { VersaLineIcons.icon("settings", filled = false, name = "Filled.Settings") }
 
-    val Share: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Share",
-            pathData = "M720-80q-50 0-85-35t-35-85q0-7 1-14.5t3-13.5L322-392q-17 15-38 23.5t-44 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q23 0 44 8.5t38 23.5l282-164q-2-6-3-13.5t-1-14.5q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-23 0-44-8.5T638-672L356-508q2 6 3 13.5t1 14.5q0 7-1 14.5t-3 13.5l282 164q17-15 38-23.5t44-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Z",
-        )
-    }
+    val Share: ImageVector by lazy { VersaLineIcons.icon("share", filled = false, name = "Filled.Share") }
 
-    val Shuffle: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.Shuffle",
-            pathData = "M560-160v-80h104L537-367l57-57 126 126v-102h80v240H560Zm-344 0-56-56 504-504H560v-80h240v240h-80v-104L216-160Zm151-377L160-744l56-56 207 207-56 56Z",
-        )
-    }
+    val Shuffle: ImageVector by lazy { VersaLineIcons.icon("shuffle", filled = false, name = "Filled.Shuffle") }
 
-    val SkipNext: ImageVector by lazy {
-        materialSymbol(
-            name = "Filled.SkipNext",
-            pathData = "M660-240v-480h80v480h-80Zm-440 0v-480l360 240-360 240Z",
-        )
-    }
+    val SkipNext: ImageVector by lazy { VersaLineIcons.icon("next", filled = true, name = "Filled.SkipNext") }
 
     val SmartDisplay: ImageVector by lazy {
         materialSymbol(
