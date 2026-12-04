@@ -167,7 +167,9 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   captions + dividers, all Versa line icons via `VersaIcons`), one `VersaSlider` style for every slider
   (seek bar excluded). Lyric sync: the lyric clock reads the real player position every frame
   (player + Lyric Orbit), word timings are clipped instead of compressed, KuGou fetches KRC
-  (per-character timing, decoded in `KrcDecoder.kt`, inflate via expect/actual) before LRC.
+  (per-character timing, decoded in `KrcDecoder.kt`, inflate via expect/actual) before LRC. Versa line icons
+  for Profile and all Settings (neutral glass circles, `VersaSettingsIcons`, ~35 more MetrolistIcons
+  mapped); Versa Prism from Profile now backs out to Profile.
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 

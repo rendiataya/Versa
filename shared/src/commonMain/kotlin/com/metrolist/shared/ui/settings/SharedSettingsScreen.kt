@@ -172,7 +172,7 @@ internal fun SharedSettingsRegistryScreen(
     registryFactory: @Composable (Int) -> SettingsUiRegistry,
 ) {
     var settingsRevision by remember { mutableIntStateOf(0) }
-    var pageStack by rememberSaveable {
+    var pageStack by rememberSaveable(host.initialPage) {
         mutableStateOf(host.initialPage?.let { listOf(it.name) }.orEmpty())
     }
     var highlightedItemId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -208,6 +208,11 @@ internal fun SharedSettingsRegistryScreen(
 
     fun closePage() {
         highlightedItemId = null
+        // Versa: a page opened directly (e.g. Versa Prism from Profile) goes straight back to where it came from.
+        if (host.initialPage != null && pageStack.lastOrNull() == host.initialPage.name) {
+            host.onClose()
+            return
+        }
         pageStack = pageStack.dropLast(1)
     }
 
@@ -958,30 +963,30 @@ internal fun SettingsNavigationRow(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Versa: each settings page gets its own colourful icon tile (picked from its title).
-        val resolvedIconTint = iconTint ?: androidx.compose.ui.graphics.Color.White
-        val tilePalette =
-            listOf(
-                listOf(0xFF7B2FF7, 0xFF00C2FF),
-                listOf(0xFFFF3D7F, 0xFF7B2FF7),
-                listOf(0xFFF7971E, 0xFFFF512F),
-                listOf(0xFF11998E, 0xFF0B486B),
-                listOf(0xFF3A7BD5, 0xFF00D2FF),
-                listOf(0xFFFF6F61, 0xFF6B5B95),
-            )
-        val tile = tilePalette[(title.hashCode() and 0x7fffffff) % tilePalette.size].map { androidx.compose.ui.graphics.Color(it) }
+        // Versa: neutral glass circle with a lilac line icon, same family as the player "⋯" menu.
+        val resolvedIconTint = iconTint ?: androidx.compose.ui.graphics.Color(0xFFE6DEFF)
         Box(
             modifier =
                 Modifier
-                    .size(iconSize + 14.dp)
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                    .background(androidx.compose.ui.graphics.Brush.linearGradient(tile)),
+                    .size(iconSize + 16.dp)
+                    .clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f))
+                    .border(
+                        1.dp,
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.26f),
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f),
+                            ),
+                        ),
+                        CircleShape,
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             if (customIcon != null) {
                 customIcon(resolvedIconTint)
             } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize * 0.85f))
             }
         }
         Spacer(Modifier.width(16.dp))

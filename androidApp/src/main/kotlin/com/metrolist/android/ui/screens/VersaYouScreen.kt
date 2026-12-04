@@ -169,19 +169,19 @@ fun VersaYouScreen(
             }
             Spacer(Modifier.height(14.dp))
             Card {
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.History, listOf(0xFFF7971E, 0xFFFF512F)), com.metrolist.shared.ui.vt("History", "Riwayat"), com.metrolist.shared.ui.vt("Songs you played recently", "Lagu yang baru kamu putar"), actions.onHistory)
+                Row1(IconTile.Symbol(com.metrolist.shared.ui.icons.VersaSettingsIcons.History, listOf(0xFFF7971E, 0xFFFF512F)), com.metrolist.shared.ui.vt("History", "Riwayat"), com.metrolist.shared.ui.vt("Songs you played recently", "Lagu yang baru kamu putar"), actions.onHistory)
                 Divider()
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.SsidChart, listOf(0xFF7B2FF7, 0xFF00C2FF)), com.metrolist.shared.ui.vt("Statistics", "Statistik"), com.metrolist.shared.ui.vt("Top songs & artists", "Top lagu & artis"), actions.onStatistics)
+                Row1(IconTile.Symbol(com.metrolist.shared.ui.icons.VersaSettingsIcons.Stats, listOf(0xFF7B2FF7, 0xFF00C2FF)), com.metrolist.shared.ui.vt("Statistics", "Statistik"), com.metrolist.shared.ui.vt("Top songs & artists", "Top lagu & artis"), actions.onStatistics)
                 Divider()
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Link, listOf(0xFF11998E, 0xFF38EF7D)), com.metrolist.shared.ui.vt("Integrations", "Integrasi"), "Discord, Last.fm, ListenBrainz", actions.onIntegrations)
+                Row1(IconTile.Symbol(com.metrolist.shared.ui.icons.VersaSettingsIcons.Link, listOf(0xFF11998E, 0xFF38EF7D)), com.metrolist.shared.ui.vt("Integrations", "Integrasi"), "Discord, Last.fm, ListenBrainz", actions.onIntegrations)
                 Divider()
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Equalizer, listOf(0xFFFF3D7F, 0xFF7B2FF7)), "Versa Prism", com.metrolist.shared.ui.vt("Equalizer · shape your sound", "Equalizer · atur karakter suara"), actions.onEqualizer)
+                Row1(IconTile.Symbol(com.metrolist.shared.ui.icons.VersaSettingsIcons.Prism, listOf(0xFFFF3D7F, 0xFF7B2FF7)), "Versa Prism", com.metrolist.shared.ui.vt("Equalizer · shape your sound", "Equalizer · atur karakter suara"), actions.onEqualizer)
             }
             Spacer(Modifier.height(14.dp))
             Card {
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Settings, listOf(0xFF3A7BD5, 0xFF00D2FF)), com.metrolist.shared.ui.vt("Settings", "Pengaturan"), null, actions.onSettings)
+                Row1(IconTile.Symbol(com.metrolist.shared.ui.icons.VersaSettingsIcons.Settings, listOf(0xFF3A7BD5, 0xFF00D2FF)), com.metrolist.shared.ui.vt("Settings", "Pengaturan"), null, actions.onSettings)
                 Divider()
-                Row1(IconTile.Symbol(MetrolistIcons.Outlined.Info, listOf(0xFFFF6F61, 0xFF6B5B95)), com.metrolist.shared.ui.vt("About Versa", "Tentang Versa"), null, actions.onAbout)
+                Row1(IconTile.Symbol(com.metrolist.shared.ui.icons.VersaSettingsIcons.Info, listOf(0xFFFF6F61, 0xFF6B5B95)), com.metrolist.shared.ui.vt("About Versa", "Tentang Versa"), null, actions.onAbout)
             }
         }
     }
@@ -221,6 +221,20 @@ fun VersaIconTile(
     tile: IconTile,
     size: Dp = 36.dp,
 ) {
+    if (tile is IconTile.Symbol) {
+        // Versa: neutral glass circle with a lilac line icon (no colourful backgrounds).
+        Box(
+            Modifier
+                .size(size + 2.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Color.White.copy(alpha = 0.06f))
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.06f))), androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(tile.icon, contentDescription = null, tint = Color(0xFFE6DEFF), modifier = Modifier.size(size * 0.52f))
+        }
+        return
+    }
     val (background, icon, tint) =
         when (tile) {
             IconTile.YouTube -> Triple(Brush.linearGradient(listOf(Color.White, Color.White)), MetrolistIconsBrand.Youtube, Color(0xFFFF0033))
