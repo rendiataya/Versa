@@ -169,7 +169,10 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   (player + Lyric Orbit), word timings are clipped instead of compressed, KuGou fetches KRC
   (per-character timing, decoded in `KrcDecoder.kt`, inflate via expect/actual) before LRC. Versa line icons
   for Profile and all Settings (neutral glass circles, `VersaSettingsIcons`, ~35 more MetrolistIcons
-  mapped); Versa Prism from Profile now backs out to Profile.
+  mapped); Versa Prism from Profile now backs out to Profile. Vocal sync (experimental,
+  Settings → Lyrics): `VersaVocalMeter` rates played PCM for singing voice (hooked in
+  `AudioPlayoutTracker`), auto-corrects the lyric offset from vocal onsets and paces line-synced
+  fills by detected singing (`VersaVocal`, `rememberVocalPacedClock`).
   → Debug build succeeded on 2026-12-04 (all of the above compiles). **Next step:** device-test.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.
 

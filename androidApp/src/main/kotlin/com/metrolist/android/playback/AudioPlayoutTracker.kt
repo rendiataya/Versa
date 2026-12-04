@@ -11,6 +11,10 @@ import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import java.nio.ByteBuffer
 
 internal class AudioPlayoutTracker {
+    init {
+        VersaVocalMeter.install()
+    }
+
     internal class OutputProgress(
         val config: AudioOutputProvider.OutputConfig,
         val audioOutput: AudioOutput,
@@ -79,15 +83,35 @@ internal class AudioPlayoutTracker {
                         presentationTimeUs: Long,
                     ): Boolean {
                         val before = buffer.position()
+                        val startUs = progress.writtenDurationUs()
                         return super.write(buffer, encodedAccessUnitCount, presentationTimeUs).also {
                             progress.writtenBytes += buffer.position() - before
+                            // Versa: rate the written audio for singing voice (lyric auto sync).
+                            if (startUs != null) {
+                                runCatching {
+                                    VersaVocalMeter.analyze(
+                                        buffer,
+                                        before,
+                                        buffer.position(),
+                                        config.encoding,
+                                        Integer.bitCount(config.channelMask),
+                                        config.sampleRate,
+                                        startUs,
+                                    )
+                                }
+                            }
                         }
                     }
 
-                    override fun getPositionUs(): Long = super.getPositionUs().also { progress.positionUs = it }
+                    override fun getPositionUs(): Long =
+                        super.getPositionUs().also {
+                            progress.positionUs = it
+                            VersaVocalMeter.onPlayout(it)
+                        }
 
                     override fun flush() {
                         super.flush()
+                        VersaVocalMeter.onFlush()
                         progress = OutputProgress(config, delegate).also { output = it }
                     }
 

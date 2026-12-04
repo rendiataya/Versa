@@ -289,7 +289,11 @@ internal fun VersaNowPlaying(
     val lyricPosition = position + state.lyricsOffsetMs
     val lyricsOffset by androidx.compose.runtime.rememberUpdatedState(state.lyricsOffsetMs)
     val versaClock =
-        rememberSmoothClock(lyricPosition, state.isPlaying) { viewModel.currentPositionMs() + lyricsOffset }
+        rememberSmoothClock(lyricPosition, state.isPlaying) {
+            val p = viewModel.currentPositionMs()
+            // Versa: the detected-vocals correction wins while confident; else the user's offset.
+            p + (com.metrolist.shared.playback.VersaVocal.autoOffset(p) ?: lyricsOffset.toLong())
+        }
     val progress = if (state.durationMs > 0) (position.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
     val song = state.song
 
@@ -1121,7 +1125,10 @@ fun VersaKaraokeLine(
     secondVoice: Boolean = false,
     restColor: Color = Cream.copy(alpha = 0.35f),
 ) {
-    val clock = LocalVersaClock.current ?: { positionMs }
+    val baseClock = LocalVersaClock.current ?: { positionMs }
+    // Versa: lines without provider word timings follow the detected singing, so music between
+    // phrases pauses the fill instead of stretching it.
+    val clock = if (entry.words.isNullOrEmpty()) rememberVocalPacedClock(entry, endMs, baseClock) else baseClock
     val sungColor = if (secondVoice) Color(0xFF7FE3FF) else Glow
     val glow = if (secondVoice) Color(0xB37FE3FF) else Color(0xB3AA8CFF)
     val words = remember(entry, endMs) { versaWordTimes(entry, endMs) }
@@ -1162,6 +1169,49 @@ fun VersaKaraokeLine(
                         scaleY = sc
                     },
             )
+        }
+    }
+}
+
+/**
+ * Time for a line-synced lyric line paced by the singer: it advances only while the played audio
+ * sounds like singing, over the time the words need (about 230 ms a syllable-ish unit). If the
+ * detector misses the voice it still finishes by [endMs]; without vocal data it is plain time.
+ */
+@Composable
+private fun rememberVocalPacedClock(
+    entry: LyricsEntry,
+    endMs: Long,
+    base: () -> Long,
+): () -> Long {
+    val memo = remember(entry, endMs) { LongArray(2) { Long.MIN_VALUE } }
+    return remember(entry, endMs, base) {
+        {
+            val t = base()
+            if (memo[0] == t) {
+                memo[1]
+            } else {
+                val start = entry.time
+                val span = (endMs - start).coerceAtLeast(1L)
+                val units = entry.text.count { it.isVersaNoSpaceScript() } + entry.text.split(' ').count { it.any(Char::isLetterOrDigit) }
+                val need = (300L + units * 230L).coerceIn(400L, span)
+                val out =
+                    if (t <= start || t >= endMs || need >= span) {
+                        t
+                    } else {
+                        val sung = com.metrolist.shared.playback.VersaVocal.singingMsBetween(start, t)
+                        if (sung == null) {
+                            t
+                        } else {
+                            val paced = start + sung * span / need
+                            // never further behind than the music the line has room for
+                            paced.coerceIn(t - (span - need), endMs)
+                        }
+                    }
+                memo[0] = t
+                memo[1] = out
+                out
+            }
         }
     }
 }

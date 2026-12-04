@@ -86,6 +86,16 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 description = stringResource(Res.string.prefer_word_synced_lyrics_description),
                 checked = settings.preferWordSyncedLyrics,
             ) { settings.preferWordSyncedLyrics = it }
+            switch(
+                id = "versaVocalSync",
+                title = com.metrolist.shared.ui.vt("Vocal sync (experimental)", "Sinkron vokal (eksperimental)"),
+                description =
+                    com.metrolist.shared.ui.vt(
+                        "Listens to the singing to fix the lyric offset and pause the fill during music",
+                        "Mendengar vokal untuk membetulkan offset lirik dan menahan fill saat musik",
+                    ),
+                checked = settings.versaVocalSync,
+            ) { settings.versaVocalSync = it }
             custom(
                 id = "globalLyricsOffset",
                 title = stringResource(Res.string.global_lyrics_offset),

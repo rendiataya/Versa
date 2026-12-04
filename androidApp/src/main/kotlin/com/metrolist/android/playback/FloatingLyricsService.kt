@@ -351,7 +351,10 @@ private fun LyricIsland(
         }
     }
     // Smooth clock between the 60ms snapshots, read only while drawing.
-    val islandClock = com.metrolist.shared.ui.player.rememberSmoothClock(state.positionMs, state.isPlaying) { FloatingLyricsBridge.positionProvider() }
+    val islandClock = com.metrolist.shared.ui.player.rememberSmoothClock(state.positionMs, state.isPlaying) {
+        val p = FloatingLyricsBridge.positionProvider()
+        p + (com.metrolist.shared.playback.VersaVocal.autoOffset(p) ?: 0L)
+    }
     val springy = spring<androidx.compose.ui.unit.Dp>(dampingRatio = 0.62f, stiffness = 380f)
     // The window is 92% of the screen wide (4% margin each side); the island moves inside it.
     val screenWidth = (camera.screenWidthPx / camera.density).dp
