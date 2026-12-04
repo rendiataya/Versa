@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -92,7 +93,7 @@ internal fun SettingsSliderDialog(
             val sliderState = rememberSliderState(value = value, steps = item.sliderSteps, trackRange = range)
             sliderState.value = value
             item.sliderPreview?.invoke(value)
-            Slider(
+            VersaSlider(
                 state = sliderState,
                 onValueChange = { value = it },
                 modifier = Modifier.retainPlaybackKeyFocus().fillMaxWidth(),

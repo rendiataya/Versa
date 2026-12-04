@@ -45,6 +45,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -844,7 +845,7 @@ private fun EqualizerGraph(
                                     trackRange = MIN_EQUALIZER_BAND_GAIN_DB.toFloat()..MAX_EQUALIZER_BAND_GAIN_DB.toFloat(),
                                 )
                             gainSliderState.value = band.gain.toFloat()
-                            Slider(
+                            VersaSlider(
                                 state = gainSliderState,
                                 onValueChange = {
                                     gainSliderState.value = it
@@ -856,7 +857,7 @@ private fun EqualizerGraph(
                         val frequency = (ln(band.frequency / MIN_EQUALIZER_FREQUENCY) / logarithmicSpan).toFloat()
                         val frequencySliderState = rememberSliderState(value = frequency, trackRange = 0f..1f)
                         frequencySliderState.value = frequency
-                        Slider(
+                        VersaSlider(
                             state = frequencySliderState,
                             onValueChange = { fraction ->
                                 frequencySliderState.value = fraction
@@ -925,7 +926,7 @@ private fun EqualizerGraph(
                 onDismissRequest = { editingQ = false },
                 title = { Text(stringResource(Res.string.metroeq_q_value, (round(qValue * 100) / 100).toString())) },
                 text = {
-                    Slider(
+                    VersaSlider(
                         state = qSliderState,
                         onValueChange = { fraction ->
                             qSliderState.value = fraction
@@ -1039,7 +1040,7 @@ private fun PreampControl(reduction: Float) {
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            Slider(
+            VersaSlider(
                 state = preampSliderState,
                 onValueChange = {
                     preampSliderState.value = it

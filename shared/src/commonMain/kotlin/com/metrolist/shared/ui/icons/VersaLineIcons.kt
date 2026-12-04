@@ -52,6 +52,20 @@ internal object VersaLineIcons {
             "chevronDown" to "M6 9.5l6 6 6-6",
             "delete" to "M5 7h14M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M7 7l.8 11.5A1.6 1.6 0 0 0 9.4 20h5.2a1.6 1.6 0 0 0 1.6-1.5L17 7M10.2 10.5v6M13.8 10.5v6",
             "share" to "M18.5 7.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM10.5 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM18.5 16.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0zM10.3 10.8l3.4-2.1M10.3 13.2l3.4 2.1",
+            "radio" to "M13.6 12a1.6 1.6 0 1 1-3.2 0a1.6 1.6 0 1 1 3.2 0zM8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13",
+            "playlistAdd" to "M4.5 6.5h11M4.5 11h11M4.5 15.5h6.5M17.5 13.5v6M14.5 16.5h6",
+            "volume" to "M4.5 9.5h3l4.5-4v13l-4.5-4h-3zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",
+            "timer" to "M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z",
+            "album" to "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0z",
+            "info" to "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM12 11v5M12 8h.01",
+            "equalizer" to "M6 20v-6M6 10V4M12 20v-9M12 7V4M18 20v-4M18 12V4M4 14h4M10 7h4M16 12h4",
+            "speed" to "M4 17a8 8 0 1 1 16 0M12 17l4-5",
+            "groups" to "M12.5 8.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0zM3.5 19a6 6 0 0 1 12 0M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14a6 6 0 0 1 3 5",
+            "dislike" to "M7.5 4.5v9M7.5 13.5l3.5 6a2 2 0 0 0 2.4-2.3l-.7-3.2h5a2 2 0 0 0 2-2.3l-1-5.5a2 2 0 0 0-2-1.7H7.5M4.5 4.5h3v9h-3z",
+            "block" to "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM6.4 6.4l11.2 11.2",
+            "downloaded" to "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0zM8.5 12.3l2.4 2.4 4.6-4.9",
+            "queue" to "M4.5 6.5h11M4.5 11h11M4.5 15.5h6M17 18.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM17 18.5V10l3 1",
+            "tune" to "M4 7h11M19 7h1M4 17h3M11 17h9M19 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0zM11 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0z",
         )
 
     /** [filled] fills closed shapes (dots always fill so they stay visible). */
@@ -81,4 +95,27 @@ internal object VersaLineIcons {
                 )
             }.build()
     }
+}
+
+/** Public Versa line icons for menus that need shapes beyond the centrally mapped MetrolistIcons. */
+object VersaIcons {
+    val Radio by lazy { VersaLineIcons.icon("radio", false) }
+    val PlaylistAdd by lazy { VersaLineIcons.icon("playlistAdd", false) }
+    val Share by lazy { VersaLineIcons.icon("share", false) }
+    val Download by lazy { VersaLineIcons.icon("download", false) }
+    val Downloaded by lazy { VersaLineIcons.icon("downloaded", false) }
+    val Volume by lazy { VersaLineIcons.icon("volume", false) }
+    val Timer by lazy { VersaLineIcons.icon("timer", false) }
+    val Person by lazy { VersaLineIcons.icon("person", false) }
+    val Album by lazy { VersaLineIcons.icon("album", false) }
+    val Info by lazy { VersaLineIcons.icon("info", false) }
+    val Equalizer by lazy { VersaLineIcons.icon("equalizer", false) }
+    val Speed by lazy { VersaLineIcons.icon("speed", false) }
+    val Groups by lazy { VersaLineIcons.icon("groups", false) }
+    val Dislike by lazy { VersaLineIcons.icon("dislike", false) }
+    val Block by lazy { VersaLineIcons.icon("block", false) }
+    val Queue by lazy { VersaLineIcons.icon("queue", false) }
+    val Tune by lazy { VersaLineIcons.icon("tune", false) }
+    val Heart by lazy { VersaLineIcons.icon("heart", false) }
+    val HeartFilled by lazy { VersaLineIcons.icon("heart", true) }
 }

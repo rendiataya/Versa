@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
@@ -78,7 +79,7 @@ internal fun SettingsGroupRegistryBuilder.inlineSlider(
             detents.reset(value)
             val sliderState = remember(range, steps) { SliderState(value = value, trackRange = range, steps = steps) }
             sliderState.value = value
-            Slider(
+            VersaSlider(
                 state = sliderState,
                 onValueChange = {
                     if (detents.moved(it)) haptics.perform(HapticEvent.SEGMENT_TICK)

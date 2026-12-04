@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -251,7 +252,7 @@ private fun TempoPitchSlider(
         val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
         sliderState.shouldAutoSnap = false
         sliderState.value = value.coerceIn(range)
-        Slider(
+        VersaSlider(
             state = sliderState,
             onValueChange = {
                 val snapped = (it * 20).roundToInt() / 20f

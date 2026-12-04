@@ -262,20 +262,85 @@ fun VersaMenuSection(
     actions: List<PlayerMenuAction>,
     modifier: Modifier = Modifier,
     caption: String? = null,
+    header: (@Composable () -> Unit)? = null,
 ) {
-    if (actions.isEmpty()) return
+    if (actions.isEmpty() && header == null) return
     Column(modifier.fillMaxWidth()) {
         caption?.takeIf { it.isNotBlank() }?.let { VersaMenuCaption(it) }
         VersaGlassCard {
+            header?.let {
+                it()
+                if (actions.isNotEmpty()) VersaMenuDivider(start = 18.dp)
+            }
             actions.forEachIndexed { index, action ->
                 VersaMenuRow(action, horizontalPadding = 18.dp)
-                if (index != actions.lastIndex) {
+                if (index != actions.lastIndex) VersaMenuDivider()
+            }
+        }
+    }
+}
+
+/** Hairline separator used between rows inside a Versa glass card. */
+@Composable
+fun VersaMenuDivider(start: Dp = 56.dp) {
+    Box(
+        Modifier
+            .padding(start = start, end = 18.dp)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(Color.White.copy(alpha = 0.06f)),
+    )
+}
+
+/** Row of round glass buttons with a short label under each (player menu, design B). */
+@Composable
+fun VersaMenuCircleActions(
+    actions: List<PlayerMenuAction>,
+    modifier: Modifier = Modifier,
+) {
+    if (actions.isEmpty()) return
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        actions.forEach { action ->
+            val danger = action.isVersaDestructive()
+            VersaPressable(
+                onClick = action.onClick,
+                enabled = action.enabled,
+                pressedScale = 0.88f,
+                onLongClick = action.onLongClick,
+                modifier = Modifier.width(76.dp),
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().alpha(if (action.enabled) 1f else 0.4f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Box(
                         Modifier
-                            .padding(start = 56.dp, end = 18.dp)
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(Color.White.copy(alpha = 0.06f)),
+                            .size(50.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.06f))
+                            .border(versaMenuGlassBorder, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            action.icon,
+                            contentDescription = action.title,
+                            tint = if (danger) VersaMenuPink else if (action.selected == true) VersaMenuLilac else VersaMenuGlow,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    Text(
+                        action.title,
+                        color = if (danger) VersaMenuPink else VersaMenuCream.copy(alpha = 0.92f),
+                        fontSize = 10.5.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

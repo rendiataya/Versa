@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -290,7 +291,7 @@ fun StorageSliderRow(
                 var draft by remember { mutableStateOf(value) }
                 val sliderState = remember(steps) { SliderState(value = draft, trackRange = 0f..steps.toFloat(), steps = steps - 1) }
                 sliderState.value = draft
-                Slider(
+                VersaSlider(
                     state = sliderState,
                     onValueChange = { draft = it },
                     onValueChangeFinished = { onValueChangeFinished(draft) },

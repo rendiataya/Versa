@@ -163,7 +163,9 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
   full Statistics, Integrations hub, lyric provider picker in the player (Lyrics sources page
   removed from Settings and Profile), CJK/Thai per-character karaoke, word-timed Lyric Orbit fill,
   import card redesign, Pulse 7-day window, cover saving fix, leftover translations, player "⋯" menu
-  rebuilt in Versa glass style (cover header + like, quick-action tiles, glass volume card).
+  rebuilt as design B+ (round action buttons incl. Download, Sound card with volume/EQ/speed/sleep timer,
+  captions + dividers, all Versa line icons via `VersaIcons`), one `VersaSlider` style for every slider
+  (seek bar excluded).
   → **Next step:** run a debug build to catch compile errors, then device-test.
 - The last successful debug build was before the Versa Prism change.
 - Next release = one big update (owner's call when). Bump `appVersion`/`versionCode` then.

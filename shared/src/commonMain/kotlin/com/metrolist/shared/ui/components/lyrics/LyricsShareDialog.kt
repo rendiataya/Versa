@@ -34,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -246,7 +247,7 @@ fun LyricsShareDialog(
                             Text(stringResource(Res.string.lyrics_share_text_size, (style.textScale * 100).roundToInt()))
                             val textScaleState = rememberSliderState(value = style.textScale, trackRange = 0.5f..2f)
                             textScaleState.value = style.textScale
-                            Slider(
+                            VersaSlider(
                                 modifier = Modifier.retainPlaybackKeyFocus(),
                                 state = textScaleState,
                                 onValueChange = { style = style.copy(textScale = it) },
@@ -255,7 +256,7 @@ fun LyricsShareDialog(
                             Text(stringResource(Res.string.lyrics_share_content_scale, (style.contentScale * 100).roundToInt()))
                             val contentScaleState = rememberSliderState(value = style.contentScale, trackRange = 0.6f..1.35f)
                             contentScaleState.value = style.contentScale
-                            Slider(
+                            VersaSlider(
                                 modifier = Modifier.retainPlaybackKeyFocus(),
                                 state = contentScaleState,
                                 onValueChange = { style = style.copy(contentScale = it) },

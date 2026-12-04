@@ -31,7 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -103,10 +103,11 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.VersaGlassCard
 import com.metrolist.shared.ui.menu.VersaMenuCaption
 import com.metrolist.shared.ui.menu.VersaMenuHeader
-import com.metrolist.shared.ui.menu.VersaMenuQuickActions
+import com.metrolist.shared.ui.menu.VersaMenuCircleActions
+import com.metrolist.shared.ui.icons.VersaIcons
+import androidx.compose.ui.text.style.TextAlign
 import com.metrolist.shared.ui.menu.VersaMenuSection
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
@@ -241,6 +242,57 @@ fun PlayerMenu(
     }
 
     val artistAction = artistNavigationMenuAction(currentSong?.artists.orEmpty(), onNavigateToArtist, onDismiss)
+    val downloadAction = PlayerMenuAction(
+        icon = if (isDownloaded) VersaIcons.Downloaded else VersaIcons.Download,
+        selected = isDownloaded.takeIf { it },
+        title = if (isDownloaded) vt("Saved", "Tersimpan") else vt("Download", "Unduh"),
+        onClick = {
+            val song = currentSong?.toSongItem()
+            if (song != null) {
+                if (isDownloaded) {
+                    coroutineScope.launch {
+                        val removed = downloadManager.removeDownload(song)
+                        Toast
+                            .makeText(
+                                context,
+                                getString(
+                                    if (removed) {
+                                        Res.string.removed_download
+                                    } else {
+                                        Res.string.download_not_found
+                                    },
+                                ),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        downloadRefreshKey++
+                        onDismiss()
+                    }
+                } else {
+                    requireDownloadNotifications {
+                        coroutineScope.launch {
+                            val ok = downloadManager.download(song)
+                            Toast
+                                .makeText(
+                                    context,
+                                    if (ok) {
+                                        getString(
+                                            Res.string.queued_song,
+                                            song.title,
+                                        )
+                                    } else {
+                                        getString(Res.string.could_not_queue_download)
+                                    },
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            if (ok) downloadRefreshKey++
+                        }
+                    }
+                    onDismiss()
+                }
+            }
+        },
+    )
+
     MediaMenuBottomSheet(
         onDismissRequest = onDismiss,
         scrollContent = false,
@@ -289,18 +341,12 @@ fun PlayerMenu(
                             item {
                                 VersaMenuHeader(
                                     title = songTitle,
-                                    subtitle = artistName,
-                                    eyebrow = vt("Now playing", "Sedang diputar"),
+                                    subtitle = listOfNotNull(artistName, currentSong?.album?.takeIf { it.isNotBlank() }).joinToString(" · "),
                                     thumbnail = thumbnail,
                                     headerActions =
                                         listOf(
                                             PlayerMenuAction(
-                                                icon =
-                                                    if (uiState.isLiked) {
-                                                        MetrolistIcons.Filled.Favorite
-                                                    } else {
-                                                        MetrolistIcons.Outlined.FavoriteBorder
-                                                    },
+                                                icon = if (uiState.isLiked) VersaIcons.HeartFilled else VersaIcons.Heart,
                                                 title = vt("Like", "Suka"),
                                                 selected = uiState.isLiked,
                                                 onClick = playerViewModel::toggleLike,
@@ -309,68 +355,85 @@ fun PlayerMenu(
                                 )
                             }
 
-                            item { VersaMenuCaption(vt("Quick actions", "Aksi cepat")) }
-
                             item {
-                                VersaMenuQuickActions(
-                                    actions =
-                                        songPrimaryActions(
-                                            onDismiss = onDismiss,
-                                            isGuest = isGuest,
-                                            onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song.toSongItem()) } },
-                                            onAddToPlaylist = {
-                                                currentSong?.toSongItem()?.let { song ->
-                                                    addToPlaylist(listOf(song))
-                                                    onDismiss()
-                                                }
-                                            },
-                                            onShare = playerViewModel::shareSong,
-                                            onAltShare = { playerViewModel.copySongLink() },
-                                        ),
-                                )
+                                val primary =
+                                    songPrimaryActions(
+                                        onDismiss = onDismiss,
+                                        isGuest = isGuest,
+                                        onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song.toSongItem()) } },
+                                        onAddToPlaylist = {
+                                            currentSong?.toSongItem()?.let { song ->
+                                                addToPlaylist(listOf(song))
+                                                onDismiss()
+                                            }
+                                        },
+                                        onShare = playerViewModel::shareSong,
+                                        onAltShare = { playerViewModel.copySongLink() },
+                                    ).map { action ->
+                                        when (action.icon) {
+                                            MetrolistIcons.Outlined.Sensors -> action.copy(icon = VersaIcons.Radio, title = vt("Radio", "Radio"))
+                                            MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd -> action.copy(icon = VersaIcons.PlaylistAdd, title = vt("Playlist", "Playlist"))
+                                            else -> action.copy(icon = VersaIcons.Share)
+                                        }
+                                    }
+                                VersaMenuCircleActions(actions = primary + downloadAction)
                             }
 
                             item {
-                                VersaGlassCard {
-                                    Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
-                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                text = stringResource(Res.string.volume).uppercase(),
-                                                color = Color(0xFFF4F3EE).copy(alpha = 0.5f),
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                letterSpacing = 1.7.sp,
+                                VersaMenuSection(
+                                    caption = vt("Sound", "Suara"),
+                                    header = {
+                                        Row(
+                                            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Icon(
+                                                VersaIcons.Volume,
+                                                contentDescription = stringResource(Res.string.volume),
+                                                tint = Color(0xFFF4F3EE).copy(alpha = 0.8f),
+                                                modifier = Modifier.size(20.dp),
                                             )
-                                            Spacer(Modifier.weight(1f))
+                                            Spacer(Modifier.width(14.dp))
+                                            val sliderState = rememberSliderState(value = volume)
+                                            sliderState.value = volume
+                                            VersaSlider(
+                                                state = sliderState,
+                                                onValueChange = onVolumeChange,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            Spacer(Modifier.width(10.dp))
                                             Text(
                                                 text = (volume.coerceIn(0f, 1f) * 100).roundToInt().toString() + stringResource(Res.string.percent_symbol),
                                                 color = Color(0xFFC9B8FF),
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                modifier = Modifier.width(36.dp),
+                                                textAlign = TextAlign.End,
                                             )
                                         }
-                                        Spacer(Modifier.height(2.dp))
-                                        val sliderState = rememberSliderState(value = volume)
-                                        sliderState.value = volume
-                                        Slider(
-                                            state = sliderState,
-                                            onValueChange = onVolumeChange,
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors =
-                                                SliderDefaults.colors(
-                                                    thumbColor = Color(0xFFF4F3EE),
-                                                    activeTrackColor = Color(0xFFC9B8FF),
-                                                    inactiveTrackColor = Color.White.copy(alpha = 0.14f),
-                                                    activeTickColor = Color.Transparent,
-                                                    inactiveTickColor = Color.Transparent,
-                                                ),
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (extraActions.isNotEmpty()) {
-                                item { VersaMenuSection(actions = extraActions, caption = vt("More", "Lainnya")) }
+                                    },
+                                    actions =
+                                        buildList {
+                                            add(
+                                                equalizerMenuAction(onOpen = {
+                                                    if (isTv) {
+                                                        showEqualizer = true
+                                                    } else {
+                                                        coroutineScope.launch {
+                                                            if (menuSheetState.hide()) showEqualizer = true
+                                                        }
+                                                    }
+                                                }).copy(icon = VersaIcons.Equalizer, description = "Versa Prism"),
+                                            )
+                                            add(
+                                                tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true }
+                                                    .copy(icon = VersaIcons.Speed, description = "${(playbackSpeed * 100).roundToInt() / 100f}×"),
+                                            )
+                                            extraActions.forEach { action ->
+                                                add(if (action.icon == MetrolistIcons.Outlined.Bedtime) action.copy(icon = VersaIcons.Timer) else action)
+                                            }
+                                        },
+                                )
                             }
 
                             if (isGuest) {
@@ -396,15 +459,15 @@ fun PlayerMenu(
                                     caption = vt("About this song", "Tentang lagu ini"),
                                     actions =
                                         buildList {
-                                            artistAction?.let(::add)
+                                            artistAction?.let { add(it.copy(icon = VersaIcons.Person)) }
                                             albumNavigationMenuAction(
                                                 onDismiss,
                                                 currentSong?.albumId?.let { albumId -> { onNavigateToAlbum(albumId) } },
                                                 currentSong?.album?.takeIf { it.isNotBlank() },
-                                            )?.let(::add)
+                                            )?.let { add(it.copy(icon = VersaIcons.Album)) }
                                             add(
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Outlined.Info,
+                                                    icon = VersaIcons.Info,
                                                     title = stringResource(Res.string.song_details),
                                                     onClick = onShowSongDetails,
                                                 ),
@@ -420,7 +483,7 @@ fun PlayerMenu(
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Outlined.Tune,
+                                                    icon = VersaIcons.Tune,
                                                     title = stringResource(Res.string.music_video_resolution),
                                                     description = stringResource(Res.string.music_video_resolution_desc),
                                                     onClick = { showVideoResolution = true },
@@ -430,98 +493,6 @@ fun PlayerMenu(
                                 }
                             }
 
-                            item {
-                                VersaMenuSection(
-                                    caption = vt("Song options", "Opsi lagu"),
-                                    actions =
-                                        buildList {
-                                            add(
-                                                PlayerMenuAction(
-                                                    icon =
-                                                        if (isDownloaded) {
-                                                            MetrolistIcons.Outlined.OfflinePin
-                                                        } else {
-                                                            MetrolistIcons.Outlined.Download
-                                                        },
-                                                    title =
-                                                        stringResource(
-                                                            if (isDownloaded) Res.string.remove_download else Res.string.action_download,
-                                                        ),
-                                                    onClick = {
-                                                        val song = currentSong?.toSongItem()
-                                                        if (song != null) {
-                                                            if (isDownloaded) {
-                                                                coroutineScope.launch {
-                                                                    val removed = downloadManager.removeDownload(song)
-                                                                    Toast
-                                                                        .makeText(
-                                                                            context,
-                                                                            getString(
-                                                                                if (removed) {
-                                                                                    Res.string.removed_download
-                                                                                } else {
-                                                                                    Res.string.download_not_found
-                                                                                },
-                                                                            ),
-                                                                            Toast.LENGTH_SHORT,
-                                                                        ).show()
-                                                                    downloadRefreshKey++
-                                                                    onDismiss()
-                                                                }
-                                                            } else {
-                                                                requireDownloadNotifications {
-                                                                    coroutineScope.launch {
-                                                                        val ok = downloadManager.download(song)
-                                                                        Toast
-                                                                            .makeText(
-                                                                                context,
-                                                                                if (ok) {
-                                                                                    getString(
-                                                                                        Res.string.queued_song,
-                                                                                        song.title,
-                                                                                    )
-                                                                                } else {
-                                                                                    getString(Res.string.could_not_queue_download)
-                                                                                },
-                                                                                Toast.LENGTH_SHORT,
-                                                                            ).show()
-                                                                        if (ok) downloadRefreshKey++
-                                                                    }
-                                                                }
-                                                                onDismiss()
-                                                            }
-                                                        }
-                                                    },
-                                                ),
-                                            )
-                                            dislikeMenuAction(
-                                                isDisliked,
-                                                onDismiss,
-                                                onDislike = {
-                                                    playerViewModel.toggleDislikeCurrentSong()
-                                                    Toast
-                                                        .makeText(
-                                                            context,
-                                                            if (isDisliked) removedDislikeText else dislikedText,
-                                                            Toast.LENGTH_SHORT,
-                                                        ).show()
-                                                },
-                                            )?.let(::add)
-                                            blockArtistMenuAction(
-                                                onDismiss,
-                                                onBlockArtist =
-                                                    firstArtistId?.let {
-                                                        {
-                                                            playerViewModel.blockCurrentArtist()
-                                                            Toast.makeText(context, blockedArtistText, Toast.LENGTH_SHORT).show()
-                                                        }
-                                                    },
-                                                description = artistName,
-                                            )?.let(::add)
-                                        },
-                                )
-                            }
-
                             if (Settings.shared.listenTogetherEnabled) {
                                 item {
                                     VersaMenuSection(
@@ -529,7 +500,7 @@ fun PlayerMenu(
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
-                                                    icon = MetrolistIcons.Default.Groups,
+                                                    icon = VersaIcons.Groups,
                                                     title = stringResource(Res.string.listen_together),
                                                     onClick = {
                                                         onDismiss()
@@ -543,22 +514,37 @@ fun PlayerMenu(
 
                             item {
                                 VersaMenuSection(
-                                    caption = vt("Playback", "Pemutaran"),
+                                    caption = vt("Song options", "Opsi lagu"),
                                     actions =
-                                        listOfNotNull(
-                                            equalizerMenuAction(onOpen = {
-                                                if (isTv) {
-                                                    showEqualizer = true
-                                                } else {
-                                                    coroutineScope.launch {
-                                                        if (menuSheetState.hide()) showEqualizer = true
-                                                    }
-                                                }
-                                            }),
-                                            tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
-                                        ),
+                                        buildList {
+                                            dislikeMenuAction(
+                                                isDisliked,
+                                                onDismiss,
+                                                onDislike = {
+                                                    playerViewModel.toggleDislikeCurrentSong()
+                                                    Toast
+                                                        .makeText(
+                                                            context,
+                                                            if (isDisliked) removedDislikeText else dislikedText,
+                                                            Toast.LENGTH_SHORT,
+                                                        ).show()
+                                                },
+                                            )?.let { add(it.copy(icon = VersaIcons.Dislike)) }
+                                            blockArtistMenuAction(
+                                                onDismiss,
+                                                onBlockArtist =
+                                                    firstArtistId?.let {
+                                                        {
+                                                            playerViewModel.blockCurrentArtist()
+                                                            Toast.makeText(context, blockedArtistText, Toast.LENGTH_SHORT).show()
+                                                        }
+                                                    },
+                                                description = artistName,
+                                            )?.let { add(it.copy(icon = VersaIcons.Block)) }
+                                        },
                                 )
                             }
+
                         }
                     }
                 }

@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -176,7 +177,7 @@ internal fun DesktopMiniPlayerContent(
                         tint = if (repeatMode != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else secondaryContentColor,
                     )
                 }
-                Slider(
+                VersaSlider(
                     state = volumeSliderState,
                     onValueChange = {
                         volumeSliderState.value = it

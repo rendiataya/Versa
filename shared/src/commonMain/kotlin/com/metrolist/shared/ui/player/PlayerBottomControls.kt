@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import com.metrolist.shared.ui.components.VersaSlider
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -299,7 +300,7 @@ internal fun PlayerVolumeControl() {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(MetrolistIcons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
-        Slider(
+        VersaSlider(
             state = sliderState,
             onValueChange = playerConnection::setVolume,
             modifier = Modifier.retainPlaybackKeyFocus().weight(1f).semantics { contentDescription = volumeDescription },
