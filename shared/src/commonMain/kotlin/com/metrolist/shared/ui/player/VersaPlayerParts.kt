@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
@@ -129,22 +130,21 @@ fun DrawScope.drawVersaWave(
 ) {
     val w = (size.width - gapPx * (bars - 1)) / bars
     for (i in 0 until bars) {
-        val base = abs(sin(i * 1.37f) * 0.7f + sin(i * 0.41f) * 0.3f)
-        // Versa: bars breathe gently while playing; the ones near the playhead move the most.
-        val near = (1f - abs((i + 0.5f) / bars - progress) * 6f).coerceIn(0f, 1f)
-        val wave = if (phase == 0f) 0f else (sin(phase * 2.2f + i * 0.55f) * (0.10f + 0.22f * near))
-        val shape = (base + wave).coerceIn(0.05f, 1f)
+        val shape = abs(sin(i * 1.37f) * 0.7f + sin(i * 0.41f) * 0.3f)
         val h = size.height * (0.18f + 0.82f * shape)
-        val isPlayed = (i + 0.5f) / bars <= progress
+        val isPlayed = (i * (w + gapPx) + w) <= progress * size.width
         val left = i * (w + gapPx)
         val top = (size.height - h) / 2
         if (isPlayed && glow) {
             drawRoundRect(played.copy(alpha = 0.25f), Offset(left - 1f, top - 1f), Size(w + 2f, h + 2f), CornerRadius(w, w))
         }
         drawRoundRect(if (isPlayed) played else idle, Offset(left, top), Size(w, h), CornerRadius(w / 2, w / 2))
-        val part = (progress * bars - i).coerceIn(0f, 1f)
-        if (!isPlayed && part > 0f) {
-            drawRoundRect(played.copy(alpha = part), Offset(left, top), Size(w, h), CornerRadius(w / 2, w / 2))
+        // Versa: the colour flows across the bar under the playhead (exact position, no jumps).
+        val fillTo = progress * size.width
+        if (!isPlayed && fillTo > left) {
+            clipRect(left = left, top = 0f, right = fillTo.coerceAtMost(left + w), bottom = size.height) {
+                drawRoundRect(played, Offset(left, top), Size(w, h), CornerRadius(w / 2, w / 2))
+            }
         }
     }
 }
@@ -1064,7 +1064,9 @@ fun VersaFillText(
                         if (p <= 0f) return@drawWithContent
                         drawContent()
                         if (p >= 1f) return@drawWithContent
-                        val edge = 18.dp.toPx()
+                        // Versa: a soft edge no wider than a third of the word, so short words and
+                        // single characters light up as soon as they start (not after the edge passes).
+                        val edge = minOf(18.dp.toPx(), size.width * 0.3f)
                         val x = p * (size.width + edge)
                         drawRect(
                             Brush.horizontalGradient(
@@ -1380,7 +1382,7 @@ fun VersaKaraokeLine(
                 sung = sungColor,
                 rest = restColor,
                 glow = glow,
-                progress = { unit.fill(clock()) },
+                progress = { unit.fill(clock() + 60L) },
                 modifier =
                     Modifier.graphicsLayer {
                         val t = clock()

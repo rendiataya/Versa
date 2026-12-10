@@ -753,7 +753,9 @@ class MediaSessionPlayer(
         val entry =
             musicPlayer.queueState.value.entries
                 .getOrNull(getCurrentMediaItemIndex())
-        return currentItemCache.get(entry?.song ?: musicPlayer.currentSong.value, entry?.key)
+        val item = currentItemCache.get(entry?.song ?: musicPlayer.currentSong.value, entry?.key)
+        val line = lyricLine ?: return item
+        return item?.buildUpon()?.setMediaMetadata(item.mediaMetadata.buildUpon().setArtist(line).setSubtitle(line).build())?.build()
     }
 
     // Versa: the line being sung, shown in place of the artist (notification / lock screen).
