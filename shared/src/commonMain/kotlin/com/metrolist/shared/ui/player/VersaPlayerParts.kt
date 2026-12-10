@@ -125,10 +125,15 @@ fun DrawScope.drawVersaWave(
     idle: Color,
     gapPx: Float,
     glow: Boolean,
+    phase: Float = 0f,
 ) {
     val w = (size.width - gapPx * (bars - 1)) / bars
     for (i in 0 until bars) {
-        val shape = abs(sin(i * 1.37f) * 0.7f + sin(i * 0.41f) * 0.3f)
+        val base = abs(sin(i * 1.37f) * 0.7f + sin(i * 0.41f) * 0.3f)
+        // Versa: bars breathe gently while playing; the ones near the playhead move the most.
+        val near = (1f - abs((i + 0.5f) / bars - progress) * 6f).coerceIn(0f, 1f)
+        val wave = if (phase == 0f) 0f else (sin(phase * 2.2f + i * 0.55f) * (0.10f + 0.22f * near))
+        val shape = (base + wave).coerceIn(0.05f, 1f)
         val h = size.height * (0.18f + 0.82f * shape)
         val isPlayed = (i + 0.5f) / bars <= progress
         val left = i * (w + gapPx)
@@ -137,6 +142,10 @@ fun DrawScope.drawVersaWave(
             drawRoundRect(played.copy(alpha = 0.25f), Offset(left - 1f, top - 1f), Size(w + 2f, h + 2f), CornerRadius(w, w))
         }
         drawRoundRect(if (isPlayed) played else idle, Offset(left, top), Size(w, h), CornerRadius(w / 2, w / 2))
+        val part = (progress * bars - i).coerceIn(0f, 1f)
+        if (!isPlayed && part > 0f) {
+            drawRoundRect(played.copy(alpha = part), Offset(left, top), Size(w, h), CornerRadius(w / 2, w / 2))
+        }
     }
 }
 
@@ -207,13 +216,20 @@ fun VersaVinyl(
 /** Waveform progress you can tap or drag to seek. */
 @Composable
 private fun SeekWave(
-    progress: Float,
+    progress: () -> Float,
+    playing: Boolean,
     height: Dp,
     played: Color,
     onSeek: (Float) -> Unit,
 ) {
     var dragProgress by remember { mutableFloatStateOf(-1f) }
-    val shown = if (dragProgress >= 0f) dragProgress else progress
+    val phaseAnim = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0.001f) }
+    androidx.compose.runtime.LaunchedEffect(playing) {
+        while (playing) {
+            androidx.compose.runtime.withFrameNanos { }
+            phaseAnim.snapTo(phaseAnim.value + 0.016f)
+        }
+    }
     Canvas(
         Modifier
             .fillMaxWidth()
@@ -231,7 +247,8 @@ private fun SeekWave(
                 ) { change, _ -> dragProgress = (change.position.x / size.width).coerceIn(0f, 1f) }
             },
     ) {
-        drawVersaWave(shown, bars = 56, played = played, idle = Color.White.copy(alpha = 0.18f), gapPx = 3.dp.toPx(), glow = true)
+        val shown = if (dragProgress >= 0f) dragProgress else progress()
+        drawVersaWave(shown, bars = 56, phase = phaseAnim.value, played = played, idle = Color.White.copy(alpha = 0.18f), gapPx = 3.dp.toPx(), glow = true)
     }
 }
 
@@ -364,7 +381,7 @@ internal fun VersaNowPlaying(
 
         // Waveform progress + times
         Column(Modifier.padding(horizontal = 24.dp)) {
-            SeekWave(progress, 36.dp, Cream) { fraction -> actions.onSeek((fraction * state.durationMs).toLong()) }
+            SeekWave({ if (state.durationMs > 0) ((versaClock() - lyricsOffset).toFloat() / state.durationMs).coerceIn(0f, 1f) else progress }, state.isPlaying, 36.dp, Cream) { fraction -> actions.onSeek((fraction * state.durationMs).toLong()) }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 Text(formatTime(position), color = Cream.copy(alpha = 0.55f), fontSize = 12.sp)
                 Spacer(Modifier.weight(1f))
@@ -1152,7 +1169,75 @@ fun Char.isVersaNoSpaceScript(): Boolean =
 fun versaWordTimes(
     entry: LyricsEntry,
     endMs: Long,
-): List<Triple<String, Long, Long>> {
+): List<Triple<String, Long, Long>> = versaWordSegments(entry, endMs).map { Triple(it.text, it.start, it.end) }
+
+/** A karaoke word with its syllables: (characters, start, end) for each, in order. */
+class VersaWordSeg(
+    val text: String,
+    val start: Long,
+    val end: Long,
+    val syllables: List<Triple<Int, Long, Long>>,
+) {
+    /** Fill fraction (0..1 of the characters) at [t], syllable by syllable. */
+    fun fill(t: Long): Float {
+        val total = syllables.sumOf { it.first }.coerceAtLeast(1)
+        var done = 0f
+        for ((n, s, e) in syllables) {
+            if (t >= e) {
+                done += n
+            } else {
+                if (t > s) done += n * (t - s).toFloat() / (e - s).coerceAtLeast(1L)
+                break
+            }
+        }
+        return done / total
+    }
+}
+
+/** Splits a Latin word into syllables (CV pattern; "ng"/"ny" stay together). */
+fun versaSyllables(word: String): List<String> {
+    val vowels = "aeiouyAEIOUYàáâãäåèéêëìíîïòóôõöùúûüÀÁÂÃÄÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜ"
+    fun isV(c: Char) = c in vowels
+    val letters = word.trimEnd()
+    if (letters.length <= 3 || letters.any { it.isVersaNoSpaceScript() }) return listOf(word)
+    val groups = mutableListOf<Int>() // index of each vowel group start
+    var i = 0
+    while (i < letters.length) {
+        if (isV(letters[i])) {
+            groups += i
+            while (i < letters.length && isV(letters[i])) i++
+        } else {
+            i++
+        }
+    }
+    if (groups.size < 2) return listOf(word)
+    val cuts = mutableListOf<Int>()
+    for (g in 1 until groups.size) {
+        var prevEnd = groups[g - 1]
+        while (prevEnd < letters.length && isV(letters[prevEnd])) prevEnd++
+        val cons = groups[g] - prevEnd
+        val cut =
+            when {
+                cons <= 1 -> prevEnd
+                cons == 2 && letters.substring(prevEnd, groups[g]).lowercase() in setOf("ng", "ny", "sy", "kh", "ch", "sh", "th", "ph") -> prevEnd
+                else -> prevEnd + 1
+            }
+        if (cut > 0 && cut < letters.length) cuts += cut
+    }
+    val out = mutableListOf<String>()
+    var at = 0
+    for (c in cuts) {
+        out += word.substring(at, c)
+        at = c
+    }
+    out += word.substring(at)
+    return out.filter { it.isNotEmpty() }
+}
+
+fun versaWordSegments(
+    entry: LyricsEntry,
+    endMs: Long,
+): List<VersaWordSeg> {
     val timed = entry.words?.filter { it.text.isNotBlank() }.orEmpty()
     if (timed.isNotEmpty()) {
         data class U(
@@ -1160,6 +1245,7 @@ fun versaWordTimes(
             val start: Long,
             var end: Long,
             var cjk: Boolean,
+            val parts: MutableList<Triple<Int, Long, Long>> = mutableListOf(),
         )
         val units = mutableListOf<U>()
         var joinNext = false
@@ -1172,20 +1258,25 @@ fun versaWordTimes(
             if (joinNext && last != null && !cjk && !last.cjk) {
                 last.text += t
                 last.end = e
+                last.parts += Triple(t.length, s, e)
             } else {
-                units += U(t, s, e, cjk)
+                units += U(t, s, e, cjk).also { it.parts += Triple(t.length, s, e) }
             }
             val spaced = w.hasTrailingSpace || w.text.endsWith(" ")
             joinNext = !spaced
             if (spaced && !cjk) units.last().text += " "
         }
-        val out = units.map { Triple(it.text, it.start, it.end) }
-        val lastEnd = out.lastOrNull()?.third ?: return out
-        if (lastEnd <= endMs || endMs <= entry.time) return out
+        val lastEnd = units.lastOrNull()?.end ?: return emptyList()
+        val clip = lastEnd > endMs && endMs > entry.time
         // Keep the provider's real timings; only words that run past the next line are clipped.
-        return out.map { (w, s, e) ->
+        fun c(s: Long, e: Long): Pair<Long, Long> {
+            if (!clip) return s to e
             val cs = s.coerceAtMost(endMs - 1)
-            Triple(w, cs, e.coerceIn(cs + 1, endMs))
+            return cs to e.coerceIn(cs + 1, endMs)
+        }
+        return units.map { u ->
+            val (s, e) = c(u.start, u.end)
+            VersaWordSeg(u.text, s, e, u.parts.map { (n, ps, pe) -> c(ps, pe).let { Triple(n, it.first, it.second) } })
         }
     }
     // No provider timings: tokens are Latin words (with their space) or single CJK/Thai characters.
@@ -1212,13 +1303,20 @@ fun versaWordTimes(
     }
     flush()
     val parts = tokens.filter { it.isNotBlank() }
-    val total = parts.sumOf { it.trim().length.coerceAtLeast(1) }.coerceAtLeast(1)
+    // Versa: time is shared per syllable (how singers pace words), not per letter.
+    val sylls = parts.map { versaSyllables(it) }
+    val total = sylls.sumOf { it.size }.coerceAtLeast(1)
     var acc = 0
     val span = (endMs - entry.time).coerceAtLeast(1L)
-    return parts.map { w ->
+    return parts.mapIndexed { k, w ->
         val s = entry.time + span * acc / total
-        acc += w.trim().length.coerceAtLeast(1)
-        Triple(w, s, entry.time + span * acc / total)
+        val pieces =
+            sylls[k].map { p ->
+                val ps = entry.time + span * acc / total
+                acc++
+                Triple(p.trimEnd().length.coerceAtLeast(1), ps, entry.time + span * acc / total)
+            }
+        VersaWordSeg(w, s, entry.time + span * acc / total, pieces)
     }
 }
 
@@ -1245,7 +1343,7 @@ fun VersaKaraokeLine(
     val clock = if (entry.words.isNullOrEmpty()) rememberVocalPacedClock(entry, endMs, baseClock) else baseClock
     val sungColor = voice.sung
     val glow = voice.glow
-    val words = remember(entry, endMs) { versaWordTimes(entry, endMs) }
+    val words = remember(entry, endMs) { versaWordSegments(entry, endMs) }
     val scale = if (entry.isBackground) 0.8f else 1f
     val style =
         TextStyle(
@@ -1282,7 +1380,7 @@ fun VersaKaraokeLine(
                 sung = sungColor,
                 rest = restColor,
                 glow = glow,
-                progress = { (clock() - s).toFloat() / (e - s).coerceAtLeast(1L) },
+                progress = { unit.fill(clock()) },
                 modifier =
                     Modifier.graphicsLayer {
                         val t = clock()
@@ -1306,48 +1404,70 @@ fun VersaKaraokeLine(
 private fun versaRubyStyle(size: TextUnit) =
     TextStyle(fontSize = size * 0.42f, lineHeight = size * 0.5f, fontWeight = FontWeight.Bold)
 
-/** A karaoke unit; kanji runs are merged into one unit so their reading sits above them. */
+/** A karaoke unit; kanji runs become one unit so their reading sits above them while sung. */
 class VersaRubyUnit(
     val text: String,
     val start: Long,
     val end: Long,
     val reading: String?,
-)
+    val syllables: List<Triple<Int, Long, Long>> = listOf(Triple(text.trimEnd().length.coerceAtLeast(1), start, end)),
+) {
+    fun fill(t: Long): Float = VersaWordSeg(text, start, end, syllables).fill(t)
+}
 
 fun versaRubyUnits(
     entry: LyricsEntry,
-    words: List<Triple<String, Long, Long>>,
+    segs: List<VersaWordSeg>,
 ): List<VersaRubyUnit> {
-    val rubies = entry.rubies
-    if (rubies.isNullOrEmpty()) return words.map { VersaRubyUnit(it.first, it.second, it.third, null) }
-    val out = mutableListOf<VersaRubyUnit>()
+    val rubies = entry.rubies?.sortedBy { it.start }
+    if (rubies.isNullOrEmpty()) return segs.map { VersaRubyUnit(it.text, it.start, it.end, null, it.syllables) }
+    // Cut every word at kanji-run edges (time shared per character), then join the pieces of one run.
+    class Piece(val text: String, val s: Long, val e: Long, val ruby: com.metrolist.shared.model.VersaRuby?)
+    val pieces = mutableListOf<Piece>()
     var cursor = 0
+    for (seg in segs) {
+        val core = seg.text.trimEnd()
+        val tail = seg.text.substring(core.length)
+        val at = if (core.isEmpty()) -1 else entry.text.indexOf(core, cursor)
+        if (at < 0) {
+            pieces += Piece(seg.text, seg.start, seg.end, null)
+            continue
+        }
+        cursor = at + core.length
+        val cuts = mutableSetOf(0, core.length)
+        rubies.forEach { r ->
+            if (r.start - at in 1 until core.length) cuts += r.start - at
+            if (r.end - at in 1 until core.length) cuts += r.end - at
+        }
+        val list = cuts.sorted()
+        val span = (seg.end - seg.start).coerceAtLeast(1L)
+        for (k in 0 until list.size - 1) {
+            val a = list[k]
+            val b = list[k + 1]
+            val ps = seg.start + span * a / core.length
+            val pe = seg.start + span * b / core.length
+            val ruby = rubies.firstOrNull { at + a >= it.start && at + a < it.end }
+            pieces += Piece(core.substring(a, b) + if (k == list.size - 2) tail else "", ps, pe, ruby)
+        }
+    }
+    val out = mutableListOf<VersaRubyUnit>()
     var i = 0
-    while (i < words.size) {
-        val (w, s, e) = words[i]
-        val at = entry.text.indexOf(w.trim(), cursor).takeIf { it >= 0 && w.isNotBlank() }
-        val ruby = at?.let { a -> rubies.firstOrNull { a >= it.start && a < it.end } }
-        if (at == null || ruby == null) {
-            if (at != null) cursor = at + w.trim().length
-            out += VersaRubyUnit(w, s, e, null)
+    while (i < pieces.size) {
+        val p = pieces[i]
+        if (p.ruby == null) {
+            out += VersaRubyUnit(p.text, p.s, p.e, null)
             i++
             continue
         }
-        // Merge the following units that still belong to this kanji run.
-        var text = w
-        var end = e
-        var j = i + 1
-        cursor = at + w.trim().length
-        while (j < words.size && cursor < ruby.end) {
-            val nw = words[j].first
-            val nAt = entry.text.indexOf(nw.trim(), cursor)
-            if (nAt < 0 || nAt >= ruby.end || nw.isBlank()) break
-            text += nw
-            end = words[j].third
-            cursor = nAt + nw.trim().length
+        var j = i
+        val parts = mutableListOf<Triple<Int, Long, Long>>()
+        val sb = StringBuilder()
+        while (j < pieces.size && pieces[j].ruby === p.ruby) {
+            sb.append(pieces[j].text)
+            parts += Triple(pieces[j].text.trimEnd().length.coerceAtLeast(1), pieces[j].s, pieces[j].e)
             j++
         }
-        out += VersaRubyUnit(text, s, end, if (at == ruby.start) ruby.reading else null)
+        out += VersaRubyUnit(sb.toString(), p.s, pieces[j - 1].e, p.ruby.reading, parts)
         i = j
     }
     return out
