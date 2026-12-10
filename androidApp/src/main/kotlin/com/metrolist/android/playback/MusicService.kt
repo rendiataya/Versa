@@ -910,9 +910,10 @@ class MusicService :
                     ),
                 ).setSessionActivity(sessionActivityPendingIntent)
                 .setMediaButtonPreferences(
-                    ImmutableList.of(createLikeButton(), createRepeatButton(), createShuffleButton()),
+                    ImmutableList.of(createLikeButton(), createLyricsButton(), createRepeatButton(), createShuffleButton()),
                 ).build()
                 .also(::addSession)
+        startNotificationLyrics()
 
         serviceScope.launch {
             (application as App).startup.await()
@@ -923,13 +924,14 @@ class MusicService :
         serviceScope.launch {
             (application as App).startup.await()
             val startRadioLabel = getString(SharedRes.string.sharedStartRadio)
-            combine(player.currentSong, SongLikeState.likedSongsFlow, _repeatMode, _shuffleModeEnabled) { song, _, repeatMode, shuffle ->
-                listOf(song?.id, song?.id?.let(SongLikeState::isLiked), repeatMode, shuffle)
+            combine(player.currentSong, SongLikeState.likedSongsFlow, _repeatMode, _shuffleModeEnabled, notificationLyricsOn) { song, _, repeatMode, shuffle, lyricsOn ->
+                listOf(song?.id, song?.id?.let(SongLikeState::isLiked), repeatMode, shuffle, lyricsOn)
             }.distinctUntilChanged().collect {
                 mediaSession?.setMediaButtonPreferences(
                     ImmutableList.copyOf(
                         listOf(
                             createLikeButton(),
+                            createLyricsButton(),
                             createRepeatButton(),
                             createShuffleButton(),
                             createRadioButton(startRadioLabel),
@@ -2090,6 +2092,36 @@ class MusicService :
         return false
     }
 
+    // Versa: notification lyric line (design B).
+    private val notificationLyricsOn = MutableStateFlow(Settings.shared.versaNotificationLyrics)
+
+    private fun createLyricsButton(): CommandButton {
+        val on = notificationLyricsOn.value
+        return CommandButton
+            .Builder(CommandButton.ICON_UNDEFINED)
+            .setCustomIconResId(if (on) R.drawable.ic_notification_lyrics else R.drawable.ic_notification_lyrics_off)
+            .setDisplayName(if (on) "Hide lyrics" else "Show lyrics")
+            .setSessionCommand(MediaSessionConstants.CommandToggleNotificationLyrics)
+            .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW)
+            .build()
+    }
+
+    private fun startNotificationLyrics() {
+        serviceScope.launch {
+            while (true) {
+                val sp = media3Player as? MediaSessionPlayer
+                val line =
+                    if (notificationLyricsOn.value && player.currentSong.value != null) {
+                        com.metrolist.shared.state.FloatingLyricsBridge.currentLine()
+                    } else {
+                        null
+                    }
+                sp?.setLyricLine(line)
+                kotlinx.coroutines.delay(if (media3Player?.isPlaying == true) 200L else 800L)
+            }
+        }
+    }
+
     private fun createLikeButton(): CommandButton {
         val song = player.currentSong.value
         val isLiked = song?.id?.let(SongLikeState::isLiked) == true
@@ -3003,6 +3035,7 @@ class MusicService :
                     commands.add(MediaSessionConstants.CommandToggleShuffle)
                     commands.add(MediaSessionConstants.CommandToggleRepeat)
                     commands.add(MediaSessionConstants.CommandToggleStartRadio)
+                    commands.add(MediaSessionConstants.CommandToggleNotificationLyrics)
                     MediaArtworkProvider.allowedPackages += controller.packageName
                 }
                 return MediaSession.ConnectionResult.accept(
@@ -3026,6 +3059,7 @@ class MusicService :
                     .add(MediaSessionConstants.CommandToggleStartRadio)
                     .add(MediaSessionConstants.CommandAddToQueue)
                     .add(MediaSessionConstants.CommandAddToTargetPlaylist)
+                    .add(MediaSessionConstants.CommandToggleNotificationLyrics)
                     .build()
             MediaArtworkProvider.allowedPackages += controller.packageName
             return MediaSession.ConnectionResult.accept(
@@ -3137,6 +3171,12 @@ class MusicService :
                             append = { items -> session.player.addMediaItems(items) },
                         )
                     }
+                }
+
+                MediaSessionConstants.ACTION_TOGGLE_NOTIFICATION_LYRICS -> {
+                    val on = !notificationLyricsOn.value
+                    Settings.shared.versaNotificationLyrics = on
+                    notificationLyricsOn.value = on
                 }
 
                 MediaSessionConstants.ACTION_TOGGLE_LIKE -> {

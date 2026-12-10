@@ -15,6 +15,7 @@ object MediaSessionConstants {
     const val ACTION_TOGGLE_REPEAT = "TOGGLE_REPEAT"
     const val ACTION_TOGGLE_SHUFFLE = "TOGGLE_SHUFFLE"
     const val ACTION_ADD_TO_TARGET_PLAYLIST = "ADD_TO_TARGET_PLAYLIST"
+    const val ACTION_TOGGLE_NOTIFICATION_LYRICS = "TOGGLE_NOTIFICATION_LYRICS"
 
     val CommandAddToQueue = SessionCommand(ACTION_ADD_TO_QUEUE, Bundle.EMPTY)
     val CommandToggleLike = SessionCommand(ACTION_TOGGLE_LIKE, Bundle.EMPTY)
@@ -22,4 +23,5 @@ object MediaSessionConstants {
     val CommandToggleRepeat = SessionCommand(ACTION_TOGGLE_REPEAT, Bundle.EMPTY)
     val CommandToggleShuffle = SessionCommand(ACTION_TOGGLE_SHUFFLE, Bundle.EMPTY)
     val CommandAddToTargetPlaylist = SessionCommand(ACTION_ADD_TO_TARGET_PLAYLIST, Bundle.EMPTY)
+    val CommandToggleNotificationLyrics = SessionCommand(ACTION_TOGGLE_NOTIFICATION_LYRICS, Bundle.EMPTY)
 }

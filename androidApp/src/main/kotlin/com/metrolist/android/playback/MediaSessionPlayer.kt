@@ -756,11 +756,21 @@ class MediaSessionPlayer(
         return currentItemCache.get(entry?.song ?: musicPlayer.currentSong.value, entry?.key)
     }
 
+    // Versa: the line being sung, shown in place of the artist (notification / lock screen).
+    private var lyricLine: String? = null
+
+    fun setLyricLine(line: String?) {
+        if (line == lyricLine) return
+        lyricLine = line
+        if (musicPlayer.currentSong.value != null) listeners.forEach { it.onMediaMetadataChanged(getMediaMetadata()) }
+    }
+
     override fun getMediaMetadata(): MediaMetadata =
         metadataItemCache
             .get(musicPlayer.currentSong.value)
             ?.mediaMetadata
             ?.buildUpon()
+            ?.apply { lyricLine?.let { setArtist(it).setSubtitle(it) } }
             ?.setUserRating(
                 ThumbRating(
                     musicPlayer.currentSong.value

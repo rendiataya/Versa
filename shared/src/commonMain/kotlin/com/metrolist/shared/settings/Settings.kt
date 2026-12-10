@@ -482,6 +482,7 @@ class Settings(
     var lyricsEnabledProviders by preference("")
     var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, true) // Versa: per-word timing when a provider has it
     var versaVocalSync by preference("versaVocalSync2", false) // Versa: auto offset + vocal-aware fill from the played audio
+    var versaNotificationLyrics by preference("versaNotificationLyrics", true) // Versa: live lyric line as the notification subtitle
     var canvasContentOrder by preference(CanvasContentOrderKey, "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC")
     var canvasEnabledSources by preference(CanvasEnabledSourcesKey, "")
     var lyricsShowTranslations by preference(false)
