@@ -12,8 +12,8 @@ object DiscordDefaults {
     const val BUTTON1_LABEL = "Open in Versa"
     const val BUTTON1_URL_TEMPLATE = "https://rendiataya.github.io/Versa/s/?v={song.id}"
 
-    const val BUTTON2_LABEL = "Listen on YouTube Music"
-    const val BUTTON2_URL = "{song.url}"
+    const val BUTTON2_LABEL = "Get Versa"
+    const val BUTTON2_URL = "https://github.com/rendiataya/Versa/releases/latest"
 
     // Versa mark shown as the small image (GitHub Pages).
     const val VERSA_ICON_URL = "https://rendiataya.github.io/Versa/versa-icon.png"

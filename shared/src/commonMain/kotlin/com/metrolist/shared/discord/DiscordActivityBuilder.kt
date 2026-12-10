@@ -122,11 +122,11 @@ object DiscordActivityBuilder {
         } else {
             state = artistName
             details = songTitle
-            // Versa: open the song in Versa first, YouTube Music second.
+            // Versa: only an Open in Versa button.
             renderedBtn1Label = "Open in Versa"
             renderedBtn1Url = com.metrolist.shared.state.VersaLinks.song(song.id)
-            renderedBtn2Label = "YouTube Music"
-            renderedBtn2Url = "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}"
+            renderedBtn2Label = null
+            renderedBtn2Url = null
         }
 
         val renderedName =
