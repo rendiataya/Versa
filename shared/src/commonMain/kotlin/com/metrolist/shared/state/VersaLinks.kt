@@ -1,10 +1,13 @@
 package com.metrolist.shared.state
 
-/** Versa share links, served by GitHub Pages of the Versa repo (docs/s, docs/p); the page hands off to the app. */
+/** Versa share links, served by GitHub Pages of the Versa repo (docs/s, docs/p) on Versa's own domain. */
 object VersaLinks {
-    const val HOST = "rendiataya.github.io"
+    const val HOST = "versa.rendiataya.my.id"
 
-    fun song(videoId: String): String = "https://$HOST/Versa/s/?v=$videoId"
+    /** Links shared before the domain (GitHub Pages default host, under /Versa). */
+    const val OLD_HOST = "rendiataya.github.io"
 
-    fun playlist(playlistId: String): String = "https://$HOST/Versa/p/?list=$playlistId"
+    fun song(videoId: String): String = "https://$HOST/s/?v=$videoId"
+
+    fun playlist(playlistId: String): String = "https://$HOST/p/?list=$playlistId"
 }

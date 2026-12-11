@@ -33,7 +33,7 @@ playlist imports and an in-app updater.
 - **Builds are slow (15–40 min) and the laptop has ~7 GB RAM.** Only build when the owner asks, or
   ask first ("Build sekarang?"). Never edit source files while a Gradle build is running — it has
   corrupted build caches before.
-- **Share links:** `VersaLinks` / `ShareUrls` give `https://rendiataya.github.io/Versa/s/?v=ID` and `/Versa/p/?list=ID`.
+- **Share links:** `VersaLinks` / `ShareUrls` give `https://versa.rendiataya.my.id/s/?v=ID` and `/p/?list=ID` (custom domain on GitHub Pages, `docs/CNAME`; old `rendiataya.github.io/Versa/...` links still map).
   Pages: Versa repo, branch main, folder `/docs` (`docs/s`, `docs/p`, `docs/index.html`, `.nojekyll`).
   The page hands off to the app via intent://; the app maps them in `versaLinkToYouTube` (MetrolistApp).
 - **Version:** do not bump `appVersion`/`versionCode` until the owner says the next release is

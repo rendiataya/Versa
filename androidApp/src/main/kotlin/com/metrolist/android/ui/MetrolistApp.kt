@@ -2927,7 +2927,7 @@ private fun NavigationContentProvider(
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
 
 /**
- * Versa share links (https://rendiataya.github.io/Versa/s/?v=ID, /Versa/p/?list=ID) point at the same
+ * Versa share links (https://versa.rendiataya.my.id/s/?v=ID, /p/?list=ID; older /Versa/s on github.io) point at the same
  * YouTube Music items the app already knows how to open.
  */
 internal fun versaLinkToYouTube(url: String): String {
@@ -2935,7 +2935,8 @@ internal fun versaLinkToYouTube(url: String): String {
     val path =
         when {
             uri.scheme == "versa" && uri.host == "open" -> "/Versa" + uri.path.orEmpty()
-            uri.host == com.metrolist.shared.state.VersaLinks.HOST -> uri.path.orEmpty()
+            uri.host == com.metrolist.shared.state.VersaLinks.HOST -> "/Versa" + uri.path.orEmpty()
+            uri.host == com.metrolist.shared.state.VersaLinks.OLD_HOST -> uri.path.orEmpty()
             else -> return url
         }
     return when {

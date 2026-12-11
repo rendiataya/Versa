@@ -10,13 +10,13 @@ object DiscordDefaults {
     const val YOUTUBE_WATCH_URL = "https://music.youtube.com/watch?v="
 
     const val BUTTON1_LABEL = "Open in Versa"
-    const val BUTTON1_URL_TEMPLATE = "https://rendiataya.github.io/Versa/s/?v={song.id}"
+    const val BUTTON1_URL_TEMPLATE = "https://versa.rendiataya.my.id/s/?v={song.id}"
 
     const val BUTTON2_LABEL = "Get Versa"
     const val BUTTON2_URL = "https://github.com/rendiataya/Versa/releases/latest"
 
     // Versa mark shown as the small image (GitHub Pages).
-    const val VERSA_ICON_URL = "https://rendiataya.github.io/Versa/versa-icon.png"
+    const val VERSA_ICON_URL = "https://versa.rendiataya.my.id/versa-icon.png"
 
     const val STATE_TEMPLATE = "{artist.name}"
     const val DETAILS_TEMPLATE = "{song.name}"

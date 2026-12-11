@@ -158,6 +158,17 @@
                 <data android:pathPrefix="/Versa/p" />
             </intent-filter>
 
+            <!-- Versa share links on Versa's own domain -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="versa.rendiataya.my.id" />
+                <data android:pathPrefix="/s" />
+                <data android:pathPrefix="/p" />
+            </intent-filter>
+
             <!-- versa://open/s?v=ID from the share page: works for release and debug builds -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
