@@ -1173,6 +1173,35 @@ fun versaWordTimes(
     endMs: Long,
 ): List<Triple<String, Long, Long>> = versaWordSegments(entry, endMs).map { Triple(it.text, it.start, it.end) }
 
+/**
+ * True when [entry] has provider word timings that look real: they start near the line, stay inside
+ * it, and are not squashed (zero-length) or all the same length (generated, not sung).
+ */
+fun versaTimingReliable(
+    entry: LyricsEntry,
+    endMs: Long,
+): Boolean {
+    val words = entry.words?.filter { it.text.isNotBlank() }.orEmpty()
+    if (words.isEmpty()) return false
+    if (words.size == 1) return true
+    val starts = words.map { (it.startTime * 1000).toLong() }
+    val ends = words.map { (it.endTime * 1000).toLong() }
+    // Words out of order or far outside the line.
+    if (starts.zipWithNext().any { (a, b) -> b < a - 30 }) return false
+    if (kotlin.math.abs(starts.first() - entry.time) > 1500) return false
+    if (endMs > entry.time && ends.last() > endMs + 1500) return false
+    val durations = starts.indices.map { ends[it] - starts[it] }
+    // Many words with (almost) no length: the provider only knew the line.
+    if (durations.count { it < 40 } * 3 > durations.size) return false
+    // Every word exactly as long as the others: spread evenly by a tool, not timed to the voice.
+    if (durations.size >= 4) {
+        val avg = durations.average()
+        val spread = durations.maxOf { kotlin.math.abs(it - avg) }
+        if (avg > 0 && spread < avg * 0.04) return false
+    }
+    return true
+}
+
 /** A karaoke word with its syllables: (characters, start, end) for each, in order. */
 class VersaWordSeg(
     val text: String,
@@ -1346,6 +1375,9 @@ fun VersaKaraokeLine(
     val sungColor = voice.sung
     val glow = voice.glow
     val words = remember(entry, endMs) { versaWordSegments(entry, endMs) }
+    // Versa: only animate word by word when the timings can follow the singer; otherwise the
+    // whole line lights up at once when it starts (never early, never lagging behind).
+    val wordByWord = remember(entry, endMs) { versaTimingReliable(entry, endMs) }
     val scale = if (entry.isBackground) 0.8f else 1f
     val style =
         TextStyle(
@@ -1370,8 +1402,8 @@ fun VersaKaraokeLine(
     ) {
         units.forEach { unit ->
             val w = unit.text
-            val s = unit.start
-            val e = unit.end
+            val s = if (wordByWord) unit.start else entry.time
+            val e = if (wordByWord) unit.end else endMs
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (hasRuby) {
                 Text(unit.reading ?: "", style = rubyStyle, color = voice.sung.copy(alpha = 0.75f), maxLines = 1, softWrap = false)
@@ -1382,7 +1414,9 @@ fun VersaKaraokeLine(
                 sung = sungColor,
                 rest = restColor,
                 glow = glow,
-                progress = { unit.fill(clock() + 60L) },
+                progress = {
+                    if (wordByWord) unit.fill(clock()) else ((baseClock() - entry.time) / 160f).coerceIn(0f, 1f)
+                },
                 modifier =
                     Modifier.graphicsLayer {
                         val t = clock()
