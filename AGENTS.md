@@ -163,7 +163,8 @@ $env:ANDROID_HOME="C:\Users\Ren\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\Loca
 - **v1.0.0 released** on GitHub (signed release APK `Versa-v1.0.0.apk`).
 - **v2.0.0 released** on GitHub (latest, `Versa-2.0.0.apk`, versionCode 2, same signing key). Notes: `docs/release/v2.0.0/NOTES.md`.
 - **v2.1.0** (versionCode 3, `Versa-2.1.0.apk`): per-syllable fill, furigana on active line, smooth seek fill, Versa Discord app id 1580546359847555074. Notes: `docs/release/v2.1.0/NOTES.md`.
-- **v2.1.1 released** (latest, versionCode 4, `Versa-2.1.1.apk`): share links on versa.rendiataya.my.id.
+- **v2.1.1 released** (versionCode 4, `Versa-2.1.1.apk`): share links on versa.rendiataya.my.id.
+- **v2.1.2 released** (latest, versionCode 5, `Versa-2.1.2.apk`): word fill only with real word timings (`versaTimingReliable`), else the whole line lights up on time.
 - **Since v1.0.0 (all committed and pushed, NOT yet built or tested on a phone):**
   Versa Prism EQ, Versa line icons app-wide, Home avatar sign-in sheet, Listen Together redesign,
   full Statistics, Integrations hub, lyric provider picker in the player (Lyrics sources page
